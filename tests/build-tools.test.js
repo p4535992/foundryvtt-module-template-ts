@@ -36,6 +36,8 @@ async function fixture(t) {
     version: "0.1.0",
     packs: [],
     url: "https://github.com/example/old-module",
+    readme: "https://github.com/example/old-module/blob/main/README.md",
+    license: "https://github.com/example/old-module/blob/main/LICENSE",
     esmodules: ["module.js"],
     styles: ["styles/module.css"],
     languages: [{ lang: "en", name: "English", path: "lang/en.json" }],
@@ -256,6 +258,8 @@ test("renaming updates only identity files and generated lock metadata with safe
   assert.equal(manifest.description, description);
   assert.equal(manifest.version, "2.3.4-rc.1");
   assert.equal(manifest.url, "https://github.com/another-owner/new-repository");
+  assert.equal(manifest.readme, "https://github.com/another-owner/new-repository/blob/main/README.md");
+  assert.equal(manifest.license, "https://github.com/another-owner/new-repository/blob/main/LICENSE");
   assert.equal(
     manifest.download,
     "https://github.com/another-owner/new-repository/releases/download/2.3.4-rc.1/module.zip",

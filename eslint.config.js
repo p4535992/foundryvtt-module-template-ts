@@ -14,6 +14,7 @@ export default [
     ignores: [
       "node_modules/**",
       "dist/**",
+      ".generated/**",
       "artifacts/**",
       ".release-stage/**",
       ".vite-cache/**",

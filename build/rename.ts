@@ -126,6 +126,14 @@ export async function planRename({
   const newRepository = repository === undefined ? currentRepository : repositoryUrl(repository);
   if (newRepository && (repository !== undefined || version !== undefined)) {
     const urls = releaseUrls(newRepository.slice("https://github.com/".length), newVersion);
+    if (repository !== undefined && currentRepository) {
+      for (const field of ["readme", "license"]) {
+        const value = manifest[field];
+        if (typeof value === "string" && value.startsWith(currentRepository + "/")) {
+          manifest[field] = newRepository + value.slice(currentRepository.length);
+        }
+      }
+    }
     manifest.url = urls.repositoryUrl;
     manifest.manifest = urls.manifest;
     manifest.download = urls.download;

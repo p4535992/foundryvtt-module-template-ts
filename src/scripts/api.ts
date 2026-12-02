@@ -1,8 +1,13 @@
+/**
+ * Expose the client API and track its initialization.
+ * @module
+ */
+
 import type { ModuleSettingsApplication } from "./applications/module-settings.ts";
 import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.ts";
 import { moduleSocket } from "./socket/module-socket.ts";
 
-/** The public interface registered at game.modules.get(MODULE_ID).api. */
+/** Expose module readiness, configuration and the query service. */
 export class ModuleApi {
   #status: "initializing" | "ready" | "failed" = "initializing";
   #error: Error | null = null;
@@ -13,6 +18,7 @@ export class ModuleApi {
   #openApplication;
   #socket;
 
+  /** Create the lifecycle controller and its readiness promise. */
   constructor({ openApplication = openModuleSettings, socket = moduleSocket } = {}) {
     this.#openApplication = openApplication;
     this.#socket = socket;
@@ -24,38 +30,47 @@ export class ModuleApi {
     void this.#whenReady.catch(() => {});
   }
 
+  /** Foundry package identifier. */
   get id() {
     return MODULE_ID;
   }
 
+  /** Display title of the installed module. */
   get title() {
     return MODULE_TITLE;
   }
 
+  /** Installed manifest version. */
   get version() {
     return getModuleVersion();
   }
 
+  /** Whether initialization completed successfully. */
   get ready() {
     return this.#status === "ready";
   }
 
+  /** Current lifecycle state. */
   get status() {
     return this.#status;
   }
 
+  /** Startup error recorded when initialization failed. */
   get error() {
     return this.#error;
   }
 
+  /** Wait for this API instance, or reject with its startup error. */
   get whenReady() {
     return this.#whenReady;
   }
 
+  /** The shared native Foundry query service. */
   get socket() {
     return this.#socket;
   }
 
+  /** Read serializable diagnostics for this client. */
   getStatus() {
     return {
       id: this.id,
@@ -68,6 +83,7 @@ export class ModuleApi {
     };
   }
 
+  /** Render the client settings window, sharing any pending render. */
   async open() {
     await this.#whenReady;
     this.#opening ??= Promise.resolve().then(this.#openApplication);
@@ -79,18 +95,25 @@ export class ModuleApi {
     }
   }
 
+  /** Render the client settings window, sharing any pending render. */
   openSettings() {
     return this.open();
   }
 
-  /** @internal Called by the module lifecycle after all services are ready. */
+  /**
+   * Resolve the readiness promise after initialization completes.
+   * @internal
+   */
   _markReady() {
     if (this.#status !== "initializing") return;
     this.#status = "ready";
     this.#resolveReady(this);
   }
 
-  /** @internal Preserve the original startup failure for API consumers. */
+  /**
+   * Reject readiness and retain the startup failure.
+   * @internal
+   */
   _failInitialization(error: unknown) {
     if (this.#status !== "initializing") return;
     this.#error = error instanceof Error ? error : new Error(String(error));
@@ -101,6 +124,7 @@ export class ModuleApi {
 
 let settingsApplication: ModuleSettingsApplication | undefined;
 
+/** Create or reuse the module settings application. */
 async function openModuleSettings() {
   if (!settingsApplication) {
     const { ModuleSettingsApplication } = await import("./applications/module-settings.ts");
@@ -110,6 +134,9 @@ async function openModuleSettings() {
   return settingsApplication;
 }
 
+/** Shared macro interface registered on the installed Foundry module. */
 export const moduleApi = new ModuleApi();
+/** Complete the shared API's startup. */
 export const markModuleReady = () => moduleApi._markReady();
+/** Record a failure in the shared API. */
 export const failModuleInitialization = (error: unknown) => moduleApi._failInitialization(error);

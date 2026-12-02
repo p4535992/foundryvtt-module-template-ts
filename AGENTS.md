@@ -9,6 +9,7 @@
 - Keep application classes and template filenames generic. Use ModuleSettingsApplication and the real client debug setting; register custom Handlebars helpers through the module-scoped registry during init.
 - Keep lifecycle handlers small and make asynchronous readiness explicit.
 - Keep libWrapper optional. Do not enable demonstration patches in a fresh starter.
+- Document public contracts in TypeDoc-compatible comments and keep parameter and return types in TypeScript signatures. Run the declaration consumer and TypeDoc checks before release.
 - Use English for documentation, comments, workflow labels, and source translations.
 - Keep versioned documentation in `wiki/` and all Node.js development, build, and release scripts in `build/`.
 - Keep package, source-manifest, and literal constant versions synchronized; the starting TypeScript template version is `14.1.0`.

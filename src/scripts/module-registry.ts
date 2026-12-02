@@ -2,13 +2,20 @@ import type { ModuleApi } from "./api.ts";
 import type { ModuleSocket } from "./socket/module-socket.ts";
 import { MODULE_ID } from "./constants.ts";
 
+/** Foundry package record with the runtime aliases installed by the module. */
+export type RegisteredModule = Omit<foundry.packages.Module, "socket"> & {
+  api?: ModuleApi;
+  socket: boolean | ModuleSocket;
+};
+
 function getModule() {
   const module = globalThis.game?.modules?.get(MODULE_ID);
   if (!module) throw new Error(`Foundry did not register the ${MODULE_ID} module.`);
   return module;
 }
 
-export function registerModuleApi(api: ModuleApi) {
+/** Install the module API during init and return the updated Foundry record. */
+export function registerModuleApi(api: ModuleApi): RegisteredModule {
   const module = getModule();
   module.api = api;
   return module;

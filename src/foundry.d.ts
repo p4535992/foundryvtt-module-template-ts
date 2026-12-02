@@ -1,6 +1,6 @@
 import type Config from "@client/config.mjs";
-import type { ModuleApi } from "./scripts/api.ts";
-import type { ModuleSocket, QueryReceiver } from "./scripts/socket/module-socket.ts";
+import type { RegisteredModule } from "./scripts/module-registry.ts";
+import type { QueryReceiver } from "./scripts/socket/module-socket.ts";
 import type { WrapperImplementation } from "./scripts/lib/libwrapper-shim.ts";
 import type { MODULE_ID } from "./scripts/constants.ts";
 
@@ -28,7 +28,6 @@ type CoreConfig = Config<
   User,
   InstanceType<typeof foundry.canvas.groups.EffectsCanvasGroup>
 >;
-type RegisteredModule = Omit<foundry.packages.Module, "socket"> & { api?: ModuleApi; socket: boolean | ModuleSocket };
 
 declare global {
   var game: {

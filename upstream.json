@@ -14,7 +14,7 @@
     },
     {
       "path": "README.md",
-      "gitBlobSha": "5dbbd5761cfdb029873c41c8f0fb88986e6200a5"
+      "gitBlobSha": "bd2cc65316fba13dbce75004880d504736d44d6c"
     },
     {
       "path": "build/build.ts",
@@ -26,7 +26,7 @@
     },
     {
       "path": "build/check-source.ts",
-      "gitBlobSha": "a8ec90b990db95210a77e27d738f95fd6e7a8af2"
+      "gitBlobSha": "179222a1bf4ce72f63fc5e1326994e76b42f252e"
     },
     {
       "path": "build/clean.ts",
@@ -66,7 +66,7 @@
     },
     {
       "path": "build/rename.ts",
-      "gitBlobSha": "be7117670fb2fb9b02d2538f834ff84447fd0f79"
+      "gitBlobSha": "9736d1fe6ca32e16e3544fea1a13669c3b172a1a"
     },
     {
       "path": "build/verify-package.ts",
@@ -78,19 +78,19 @@
     },
     {
       "path": "package-lock.json",
-      "gitBlobSha": "b10ea7f555cec3f6ef4392e9e83272b758fc0cd3"
+      "gitBlobSha": "2354733e76073fdc946dc81c9d8b7ea2f5e01940"
     },
     {
       "path": "package.json",
-      "gitBlobSha": "1b83f2150bba3ef49107c4c91a5d61fb0828d480"
+      "gitBlobSha": "c582bfe5767cac2a14217839effc098e269b1019"
     },
     {
       "path": "src/foundry.d.ts",
-      "gitBlobSha": "8c80928c6df70963f87467339ed1fdf3acfd3ebd"
+      "gitBlobSha": "e0f45fb42cf1247d535326a3845397c69c10711b"
     },
     {
       "path": "src/module.json",
-      "gitBlobSha": "47bbc40c3c22a12b98d3777901b63e5190c29820"
+      "gitBlobSha": "d52db5735393cdc68d0cf3b3763b2324ee8529b7"
     },
     {
       "path": "src/module.ts",
@@ -98,11 +98,11 @@
     },
     {
       "path": "src/scripts/api.ts",
-      "gitBlobSha": "c2d182e6703eb1a157ce524b2da6f3228f3c9817"
+      "gitBlobSha": "69e10f162e1d50431b96cdb194e53b0aa7ce13d8"
     },
     {
       "path": "src/scripts/applications/module-settings.ts",
-      "gitBlobSha": "c9334adca19a0865ec518ae3f0b8883217c0dd2b"
+      "gitBlobSha": "4472ffd4f47d0beb94d7f853baeb8ee28d664572"
     },
     {
       "path": "src/scripts/constants.ts",
@@ -134,7 +134,7 @@
     },
     {
       "path": "src/scripts/module-registry.ts",
-      "gitBlobSha": "5bc2f6fcca5b9ff3e23f1f4c1d1f935ca7c1200e"
+      "gitBlobSha": "1542862319b18aa1408d52c72d24f47ea4a98722"
     },
     {
       "path": "src/scripts/settings.ts",
@@ -142,15 +142,15 @@
     },
     {
       "path": "src/scripts/socket/handlers.ts",
-      "gitBlobSha": "c6f29d03062065c91edf644c45fa4f3ab22bc319"
+      "gitBlobSha": "03d176635701bdb9fb56be2961cfa7816e0d8ba4"
     },
     {
       "path": "src/scripts/socket/module-socket.ts",
-      "gitBlobSha": "4062ca07f7b2dca4184eba40321010dff6062c3f"
+      "gitBlobSha": "325a7658537e1e0d79449e7f60639dab5dc54029"
     },
     {
       "path": "src/scripts/socket/socketlib-proxy.ts",
-      "gitBlobSha": "fee3cfc7e664c912f544afd5e55319186754dfc9"
+      "gitBlobSha": "9fa6844152ed62186ba996bd01d244aa55936fb0"
     },
     {
       "path": "src/scripts/wrappers.ts",
@@ -161,12 +161,28 @@
       "gitBlobSha": "b0b33d4aea4ea782cef0ce016b596097cf41666a"
     },
     {
+      "path": "tests/types/consumer.ts",
+      "gitBlobSha": "22ca5ef1cf6b2329bca9821bb0b5b231c631304c"
+    },
+    {
       "path": "tsconfig.build.json",
       "gitBlobSha": "0f4e9e8d2b339a40b124523694fd6e76d87baf29"
     },
     {
+      "path": "tsconfig.declarations.json",
+      "gitBlobSha": "de1bb07141d7d0c513c800c967d0d50bd70a4d88"
+    },
+    {
       "path": "tsconfig.json",
       "gitBlobSha": "6d88530a686c7a44190e0b2ee15c7058449539c4"
+    },
+    {
+      "path": "tsconfig.validation.json",
+      "gitBlobSha": "e549dfd19b4cc381c9d7be80434eda8fd8f7b8f6"
+    },
+    {
+      "path": "typedoc.json",
+      "gitBlobSha": "97bd10fdaa588a151a0c2334cffb27d8bb4e25a6"
     },
     {
       "path": "vite.config.ts",
@@ -174,15 +190,15 @@
     },
     {
       "path": "wiki/api.md",
-      "gitBlobSha": "75f33321bc714042dc9d0e85148cf463ba928ce9"
+      "gitBlobSha": "847132ed0281783bcb85ce156c96e8d74b4dc282"
     },
     {
       "path": "wiki/development.md",
-      "gitBlobSha": "323fd8d023d3db4e04347e0c9da8ceea50f021ed"
+      "gitBlobSha": "995cd647f2ea98d69935e8a392219e138d9c38d3"
     },
     {
       "path": "wiki/socketlib-migration.md",
-      "gitBlobSha": "3bbed49915c43df02da25db2e2b39c71b36f40df"
+      "gitBlobSha": "978a864259343d0f62a4fc70929d39dfa07d20c4"
     }
   ],
   "actionPins": [
@@ -222,10 +238,7 @@
       "decision": "Original ModuleApi readiness and status contract, reusable client-debug settings application, and guarded runtime socket alias preserving serialized manifest data."
     },
     {
-      "localPaths": [
-        "src/scripts/socket/module-socket.ts",
-        "src/scripts/socket/handlers.ts"
-      ],
+      "localPaths": ["src/scripts/socket/module-socket.ts", "src/scripts/socket/handlers.ts"],
       "decision": "Original native Foundry 14 query adapter with namespaced registration, canonical caller context, explicit authorization, QUERY_USER checks, and unchanged multi-user settled results. No socketlib implementation is copied or required.",
       "references": [
         "https://foundryvtt.com/api/v14/variables/CONFIG.queries.html",
@@ -236,17 +249,11 @@
       ]
     },
     {
-      "localPaths": [
-        "build/identity.ts",
-        "build/rename.ts"
-      ],
+      "localPaths": ["build/identity.ts", "build/rename.ts"],
       "decision": "Original validation of the three authored identity files, structural language-root transformation, and targeted renaming with generated lockfile metadata."
     },
     {
-      "localPaths": [
-        "src/scripts/socket/socketlib-proxy.ts",
-        "wiki/socketlib-migration.md"
-      ],
+      "localPaths": ["src/scripts/socket/socketlib-proxy.ts", "wiki/socketlib-migration.md"],
       "decision": "Original opt-in adapter for documented socketlib instance methods over ModuleSocket: variadic arguments, local handler-reference lookup, awaited single-user results including undefined, non-blocking broadcasts with error reporting, explicit caller authorization, and ownership-guarded cleanup. API contracts were reviewed without copying socketlib implementation code or emulating its globals, factories, events, protocol, or error classes.",
       "references": [
         "https://github.com/farling42/foundryvtt-socketlib/blob/develop/README.md",

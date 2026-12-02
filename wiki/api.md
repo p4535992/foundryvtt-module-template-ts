@@ -9,6 +9,18 @@ console.log(api.getStatus());
 await api.openSettings();
 ```
 
+## Editor support
+
+From a checkout, run `npm ci` and `npm run types`. A TypeScript integration at the checkout root can import the generated public interface as a type.
+
+```ts
+import type { ModuleApi } from "./.generated/types/scripts/api.js";
+
+export async function inspectModule(api: ModuleApi) {
+    return (await api.whenReady).getStatus();
+}
+```
+
 ## Readiness and status
 
 - `id`, `title`, and `version` identify the running module.
