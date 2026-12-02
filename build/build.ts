@@ -1,24 +1,29 @@
+import type { Plugin } from "vite";
 import fs from "node:fs/promises";
 import { watch } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { PROJECT_ROOT, getModuleDirectory, isMain, readManifest, reportError } from "./config.js";
-import { renderLanguageSource, validateProjectIdentity } from "./identity.js";
-import { cleanModuleDirectory, prepareModuleDirectory } from "./clean.js";
+import { PROJECT_ROOT, errorMessage, getModuleDirectory, isMain, readManifest, reportError } from "./config.ts";
+import { renderLanguageSource, validateProjectIdentity } from "./identity.ts";
+import { cleanModuleDirectory, prepareModuleDirectory } from "./clean.ts";
 
 export const STATIC_DIRECTORIES = ["lang", "templates", "assets"];
 const BUILD_MODES = new Set(["development", "stage", "production"]);
 
-async function lstat(file) {
+async function lstat(file: string) {
   try {
     return await fs.lstat(file);
   } catch (error) {
-    if (error.code === "ENOENT") return null;
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
     throw error;
   }
 }
 
-async function copyTree(source, destination, readBytes) {
+async function copyTree(
+  source: string,
+  destination: string,
+  readBytes?: (file: string) => Promise<Buffer>,
+): Promise<void> {
   const sourceStat = await lstat(source);
   const destinationStat = await lstat(destination);
   if (sourceStat?.isSymbolicLink() || destinationStat?.isSymbolicLink()) {
@@ -46,7 +51,10 @@ async function copyTree(source, destination, readBytes) {
   for (const name of names) await copyTree(path.join(source, name), path.join(destination, name), readBytes);
 }
 
-export async function readStaticResource(file, { sourceRoot = path.join(PROJECT_ROOT, "src"), moduleId } = {}) {
+export async function readStaticResource(
+  file: string,
+  { sourceRoot = path.join(PROJECT_ROOT, "src"), moduleId }: { sourceRoot?: string; moduleId?: string } = {},
+) {
   const bytes = await fs.readFile(file);
   const relative = path.relative(sourceRoot, file).split(path.sep).join("/");
   return relative.startsWith("lang/") && relative.endsWith(".json")
@@ -54,7 +62,7 @@ export async function readStaticResource(file, { sourceRoot = path.join(PROJECT_
     : bytes;
 }
 
-export function isStaticResource(file, sourceRoot = path.join(PROJECT_ROOT, "src")) {
+export function isStaticResource(file: string, sourceRoot = path.join(PROJECT_ROOT, "src")) {
   const relative = path.relative(sourceRoot, file);
   if (!relative || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return false;
   return relative === "module.json" || STATIC_DIRECTORIES.includes(relative.split(path.sep)[0]);
@@ -64,7 +72,7 @@ export async function syncStaticResources({
   sourceRoot = path.join(PROJECT_ROOT, "src"),
   targetRoot = getModuleDirectory(),
   expectedId,
-} = {}) {
+}: { sourceRoot?: string; targetRoot?: string; expectedId?: string } = {}) {
   const manifestFile = path.join(sourceRoot, "module.json");
   const manifest = JSON.parse(await fs.readFile(manifestFile, "utf8"));
   if (expectedId && manifest.id !== expectedId) {
@@ -86,8 +94,15 @@ export function watchStaticResources({
   onChange = () => {},
   onError = reportError,
   debounce = 50,
+}: {
+  sourceRoot: string;
+  targetRoot: string;
+  expectedId?: string;
+  onChange?: () => void | Promise<void>;
+  onError?: (error: unknown) => void;
+  debounce?: number;
 }) {
-  let timer;
+  let timer: NodeJS.Timeout | undefined;
   let closed = false;
   let queue = Promise.resolve();
   const watcher = watch(sourceRoot, { recursive: true }, (_event, filename) => {
@@ -113,7 +128,7 @@ export function watchStaticResources({
   };
 }
 
-const CONTENT_TYPES = {
+const CONTENT_TYPES: Record<string, string> = {
   ".json": "application/json",
   ".hbs": "text/plain; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -139,12 +154,12 @@ export function createResourcesPlugin({
   outRoot = "dist",
   mode = "production",
   watchMode = false,
-}) {
+}): Plugin {
   const { id } = readManifest(projectRoot);
   const sourceRoot = path.join(projectRoot, "src");
   const targetRoot = getModuleDirectory(outRoot, projectRoot);
   const moduleBase = `/modules/${id}/`;
-  let stopWatching;
+  let stopWatching: ReturnType<typeof watchStaticResources> | undefined;
   return {
     name: "foundry-module-resources",
     async buildStart() {
@@ -185,14 +200,14 @@ export function createResourcesPlugin({
         targetRoot,
         expectedId: id,
         onChange: () => server.ws.send({ type: "full-reload" }),
-        onError: (error) => server.config.logger.error(error.message),
+        onError: (error) => server.config.logger.error(errorMessage(error)),
       });
       server.httpServer?.once("close", () => {
         void stopWatching?.();
       });
       server.middlewares.use(async (request, response, next) => {
         try {
-          const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+          const pathname = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
           if (!pathname.startsWith(moduleBase)) return next();
           const relative = pathname.slice(moduleBase.length);
           if (relative === "module.js") {
@@ -240,11 +255,11 @@ export async function runBuild({
   if (!BUILD_MODES.has(mode)) throw new Error(`Unsupported build mode: ${mode}`);
   await validateProjectIdentity({ projectRoot });
   // Import dependencies before cleaning a working build so a missing install is harmless.
-  const [{ build }, { createModuleConfig }] = await Promise.all([import("vite"), import("../vite.config.js")]);
+  const [{ build }, { createModuleConfig }] = await Promise.all([import("vite"), import("../vite.config.ts")]);
   await cleanModuleDirectory({ projectRoot, outRoot, preservePacks: true });
   const config = createModuleConfig({ projectRoot, command: "build", mode, outRoot, watchMode });
   const result = await build({ ...config, configFile: false, mode });
-  if (watchMode && result && typeof result.close === "function") {
+  if (watchMode && result && "close" in result && typeof result.close === "function") {
     for (const signal of ["SIGINT", "SIGTERM"]) {
       process.once(signal, () => {
         void result.close().catch(reportError);
@@ -266,5 +281,5 @@ async function main() {
   await runBuild({ outRoot: values["out-root"], mode: values.mode, watchMode: values.watch });
 }
 
-// Complete module evaluation before loading vite.config.js, which imports this plugin.
+// Complete module evaluation before loading vite.config.ts, which imports this plugin.
 if (isMain(import.meta.url)) void main().catch(reportError);

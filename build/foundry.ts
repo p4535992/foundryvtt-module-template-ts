@@ -1,10 +1,11 @@
+import type { FoundryConfig } from "./config.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { parseArgs } from "node:util";
-import { getFoundryDataDirectory, isMain, readFoundryConfig, reportError } from "./config.js";
+import { getFoundryDataDirectory, isMain, readFoundryConfig, reportError } from "./config.ts";
 
-export function createFoundryLaunch(config, version = config.defaultVersion ?? "14") {
+export function createFoundryLaunch(config: FoundryConfig, version = config.defaultVersion ?? "14") {
   const profile = config.versions?.[version];
   if (!profile || typeof profile !== "object")
     throw new Error(`Foundry version ${version} is not configured in foundryconfig.json.`);
@@ -36,11 +37,11 @@ export function createFoundryLaunch(config, version = config.defaultVersion ?? "
   return { executable, args, version };
 }
 
-export function startFoundry(config, version) {
+export function startFoundry(config: FoundryConfig, version?: string) {
   const launch = createFoundryLaunch(config, version);
   console.log(`Starting configured Foundry ${launch.version}.`);
   const child = spawn(launch.executable, launch.args, { stdio: "inherit", shell: false });
-  return new Promise((resolve, reject) => {
+  return new Promise<number>((resolve, reject) => {
     const forwardInterrupt = () => child.kill("SIGINT");
     const forwardTermination = () => child.kill("SIGTERM");
     const cleanup = () => {

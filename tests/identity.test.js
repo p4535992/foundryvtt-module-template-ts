@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
-import { runBuild } from "../build/build.js";
-import { PROJECT_ROOT } from "../build/config.js";
-import { renderLanguageSource, validateProjectIdentity } from "../build/identity.js";
+import { runBuild } from "../build/build.ts";
+import { PROJECT_ROOT } from "../build/config.ts";
+import { renderLanguageSource, validateProjectIdentity } from "../build/identity.ts";
 
 async function fixture(t, { constants = {}, packageJson = {} } = {}) {
   const parent = path.join(PROJECT_ROOT, ".test-tmp");

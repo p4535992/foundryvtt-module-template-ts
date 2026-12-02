@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { PROJECT_ROOT } from "../build/config.js";
-import { packageExistingDirectory } from "../build/release.js";
-import { normalizeReleaseRequest, publicationMarker, publishRelease } from "../build/publish-release.js";
+import { PROJECT_ROOT } from "../build/config.ts";
+import { packageExistingDirectory } from "../build/release.ts";
+import { normalizeReleaseRequest, publicationMarker, publishRelease } from "../build/publish-release.ts";
 
 const REPOSITORY = "example-owner/publication-fixture";
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";

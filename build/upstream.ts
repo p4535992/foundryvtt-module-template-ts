@@ -1,28 +1,28 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { PROJECT_ROOT, isMain } from "./config.js";
+import { PROJECT_ROOT, isMain } from "./config.ts";
 
 const UPSTREAM_REPOSITORY = "p4535992/foundryvtt-module-template-ts";
 const ALLOWED_FILES = new Set([
-  ".github/workflows/publish.yml",
   ".github/workflows/release.yml",
   "LICENSE",
   "README.md",
   "THIRD_PARTY_NOTICES.md",
-  "build/build.js",
-  "build/check-dist.js",
-  "build/check-source.js",
-  "build/clean.js",
-  "build/config.js",
-  "build/foundry.js",
-  "build/identity.js",
-  "build/link.js",
-  "build/packs.js",
-  "build/publish-release.js",
-  "build/release.js",
-  "build/rename.js",
-  "build/verify-package.js",
+  "build/build.ts",
+  "build/check-dist.ts",
+  "build/check-source.ts",
+  "build/clean.ts",
+  "build/config.ts",
+  "build/foundry-cli.d.ts",
+  "build/foundry.ts",
+  "build/identity.ts",
+  "build/link.ts",
+  "build/packs.ts",
+  "build/publish-release.ts",
+  "build/release.ts",
+  "build/rename.ts",
+  "build/verify-package.ts",
   "foundryconfig.example.json",
   "package-lock.json",
   "package.json",
@@ -32,6 +32,7 @@ const ALLOWED_FILES = new Set([
   "src/scripts/api.ts",
   "src/scripts/applications/module-settings.ts",
   "src/scripts/constants.ts",
+  "src/scripts/handlebars-helpers.ts",
   "src/scripts/hooks/index.ts",
   "src/scripts/hooks/init.ts",
   "src/scripts/hooks/setup.ts",
@@ -44,14 +45,22 @@ const ALLOWED_FILES = new Set([
   "src/scripts/socket/socketlib-proxy.ts",
   "src/scripts/wrappers.ts",
   "src/templates/module-settings.hbs",
+  "tsconfig.build.json",
   "tsconfig.json",
-  "vite.config.js",
+  "vite.config.ts",
   "wiki/development.md",
   "wiki/socketlib-migration.md",
 ]);
 
+interface Baseline {
+  schemaVersion: number;
+  repository: string;
+  ref: string;
+  files: { path: string; gitBlobSha: string }[];
+}
+
 export function readUpstreamBaseline(filename = path.join(PROJECT_ROOT, "upstream.json")) {
-  const baseline = JSON.parse(fs.readFileSync(filename, "utf8"));
+  const baseline: Baseline = JSON.parse(fs.readFileSync(filename, "utf8"));
   if (
     baseline.schemaVersion !== 1 ||
     baseline.repository !== UPSTREAM_REPOSITORY ||
@@ -97,8 +106,8 @@ export async function compareUpstream({ baseline = readUpstreamBaseline(), fetch
       continue;
     }
     if (!response.ok) throw new Error("GitHub returned HTTP " + response.status + " for " + file.path + ".");
-    const current = await response.json();
-    if (current.type !== "file" || current.path !== file.path || !/^[a-f0-9]{40}$/u.test(current.sha)) {
+    const current = (await response.json()) as { type?: string; path?: string; sha?: string };
+    if (current.type !== "file" || current.path !== file.path || !/^[a-f0-9]{40}$/u.test(current.sha ?? "")) {
       throw new Error("Unexpected GitHub file response for " + file.path + ".");
     }
     results.push({

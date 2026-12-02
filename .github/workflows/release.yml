@@ -61,7 +61,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           import { execFileSync } from "node:child_process";
-          import { normalizeReleaseRequest } from "./build/publish-release.js";
+          import { normalizeReleaseRequest } from "./build/publish-release.ts";
           const version = process.env.RELEASE_VERSION;
           const channel = process.env.RELEASE_CHANNEL || (version.split("+")[0].includes("-") ? "prerelease" : "stable");
           const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
@@ -154,14 +154,4 @@ jobs:
         run: |
           args=(--version "$RELEASE_VERSION" --channel "$RELEASE_CHANNEL" --commit "$SOURCE_COMMIT")
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then args+=(--draft-only); fi
-          node build/publish-release.js "${args[@]}"
-
-  distribute:
-    needs: [build, publish]
-    if: github.event_name == 'workflow_dispatch' && needs.build.outputs.channel == 'stable'
-    uses: ./.github/workflows/publish.yml
-    with:
-      tag: ${{ needs.build.outputs.tag }}
-    secrets:
-      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-      PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+          node build/publish-release.ts "${args[@]}"

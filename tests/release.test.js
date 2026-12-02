@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { PROJECT_ROOT } from "../build/config.js";
+import { PROJECT_ROOT } from "../build/config.ts";
 import {
   INSTALL_SECTION_END,
   INSTALL_SECTION_START,
@@ -12,8 +12,8 @@ import {
   renderChangelogSection,
   renderInstallationSection,
   updateReleaseBody,
-} from "../build/release.js";
-import { decodeZip, encodeZip } from "../build/zip.js";
+} from "../build/release.ts";
+import { decodeZip, encodeZip } from "../build/zip.ts";
 import {
   collectModuleFiles,
   extractChangelogEntry,
@@ -23,8 +23,8 @@ import {
   validateRepository,
   verifyModuleFiles,
   verifyPackage,
-} from "../build/verify-package.js";
-import { compareUpstream, readUpstreamBaseline } from "../build/upstream.js";
+} from "../build/verify-package.ts";
+import { compareUpstream, readUpstreamBaseline } from "../build/upstream.ts";
 
 const REPOSITORY = "example-owner/example-module";
 const TAG = "1.2.3";
@@ -271,8 +271,8 @@ test("development files and source maps cannot leak into release archives", (t) 
     "module.js.map",
     "styles/module.scss",
     ".env",
-    "build/release.js",
-    "build/packs.js",
+    "build/release.ts",
+    "build/packs.ts",
   ]) {
     const changed = new Map(files);
     changed.set(name, Buffer.from("unexpected"));

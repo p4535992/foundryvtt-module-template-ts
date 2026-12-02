@@ -19,7 +19,7 @@ Keep versions as strict unprefixed SemVer, such as `14.0.0` or `14.0.1-rc.1`. Ru
 
 `npm run rename-module` updates those three files and the generated lockfile root metadata. It supports `--id`, `--title`, `--version`, `--description`, `--repository`, and `--dry-run`. It does not rewrite unrelated source or historical documentation. When editing by hand, regenerate `package-lock.json` after changing package metadata.
 
-Source translation JSON uses `__MODULE_ID__` as its root key. `build/identity.js` transforms that root structurally for builds, watch synchronization, and hot responses. Translation text remains authored text. Sass receives `$module-id` from Vite; the source selector `.#{$module-id}` scopes generic `.module-settings` styles. Neither mechanism requires renaming templates or application classes.
+Source translation JSON uses `__MODULE_ID__` as its root key. `build/identity.ts` transforms that root structurally for builds, watch synchronization, and hot responses. Translation text remains authored text. Sass receives `$module-id` from Vite; the source selector `.#{$module-id}` scopes generic `.module-settings` styles. Neither mechanism requires renaming templates or application classes.
 
 The package entry is `main: "module.js"`, and package license metadata is `"SEE LICENSE IN LICENSE"`. These fields do not replace Foundry's `esmodules` declaration or the actual `LICENSE` and `THIRD_PARTY_NOTICES.md` files. Preserve those notices in the distribution.
 
@@ -147,5 +147,5 @@ also uses UTF-8, LF, spaces, final newlines, and whitespace cleanup; its
 distinguishes maintained source from generated styles and compendium output.
 
 Keep these decisions independent: Git decides what is maintained, the formatter
-decides what it rewrites, ESLint checks runtime TypeScript and JavaScript tooling, and package
+decides what it rewrites, ESLint checks the TypeScript runtime and build tools as well as JavaScript tests and configuration, and package
 verification decides what is distributed to Foundry.

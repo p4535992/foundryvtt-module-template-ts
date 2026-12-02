@@ -1,7 +1,8 @@
+import type { UserConfig } from "vite";
 import path from "node:path";
 import { defineConfig } from "vite";
-import { PROJECT_ROOT, getModuleDirectory, readFoundryConfig, readManifest } from "./build/config.js";
-import { createResourcesPlugin } from "./build/build.js";
+import { PROJECT_ROOT, getModuleDirectory, readFoundryConfig, readManifest } from "./build/config.ts";
+import { createResourcesPlugin } from "./build/build.ts";
 
 export function createModuleConfig({
   projectRoot = PROJECT_ROOT,
@@ -9,7 +10,7 @@ export function createModuleConfig({
   mode = "production",
   outRoot = "dist",
   watchMode = false,
-} = {}) {
+} = {}): UserConfig {
   const { id } = readManifest(projectRoot);
   const local = command === "serve" ? readFoundryConfig({ optional: true, projectRoot }) : {};
   const moduleBase = `/modules/${id}/`;

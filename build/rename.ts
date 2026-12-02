@@ -2,10 +2,25 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { parseArgs } from "node:util";
-import { PROJECT_ROOT, isMain, reportError } from "./config.js";
-import { parseReleaseTag, releaseUrls } from "./verify-package.js";
+import { PROJECT_ROOT, isMain, reportError } from "./config.ts";
+import { parseReleaseTag, releaseUrls } from "./verify-package.ts";
 
-function repositoryUrl(value) {
+interface RenameOptions {
+  projectRoot?: string;
+  id?: string;
+  title?: string;
+  description?: string;
+  version?: string;
+  repository?: string;
+  dryRun?: boolean;
+}
+interface IdentityFile {
+  file: string;
+  relative: string;
+  before: string;
+}
+
+function repositoryUrl(value: string) {
   if (typeof value !== "string" || !value.trim()) throw new Error("--repository must not be empty.");
   const input = value.trim();
   const normalized = (input.startsWith("https://") ? input : `https://github.com/${input}`)
@@ -17,31 +32,37 @@ function repositoryUrl(value) {
   return normalized;
 }
 
-async function readIdentityFile(projectRoot, relative, { optional = false } = {}) {
+function readIdentityFile(projectRoot: string, relative: string): Promise<IdentityFile>;
+function readIdentityFile(
+  projectRoot: string,
+  relative: string,
+  options: { optional: boolean },
+): Promise<IdentityFile | null>;
+async function readIdentityFile(projectRoot: string, relative: string, { optional = false } = {}) {
   const file = path.join(projectRoot, relative);
   let stat;
   try {
     stat = await fs.lstat(file);
   } catch (error) {
-    if (optional && error.code === "ENOENT") return null;
+    if (optional && error instanceof Error && "code" in error && error.code === "ENOENT") return null;
     throw error;
   }
   if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(`Identity file must be a regular file: ${relative}`);
   return { file, relative, before: await fs.readFile(file, "utf8") };
 }
 
-function updateLiteralConstants(source, values) {
+function updateLiteralConstants(source: string, values: Record<string, string>) {
   const pattern =
     /^export[ \t]+const[ \t]+(MODULE_ID|MODULE_TITLE|MODULE_VERSION)\s*=\s*("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')\s*;/gmu;
   const counts = new Map(Object.keys(values).map((name) => [name, 0]));
-  for (const match of source.matchAll(pattern)) counts.set(match[1], counts.get(match[1]) + 1);
+  for (const match of source.matchAll(pattern)) counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
   for (const [name, count] of counts) {
     if (count !== 1) throw new Error(`constants.ts must declare ${name} once as an exported string literal.`);
   }
   return source.replace(pattern, (_declaration, name) => `export const ${name} = ${JSON.stringify(values[name])};`);
 }
 
-function updateJsonFile(file, data) {
+function updateJsonFile(file: IdentityFile, data: unknown) {
   return {
     ...file,
     after:
@@ -51,7 +72,14 @@ function updateJsonFile(file, data) {
   };
 }
 
-export async function planRename({ projectRoot = PROJECT_ROOT, id, title, description, version, repository } = {}) {
+export async function planRename({
+  projectRoot = PROJECT_ROOT,
+  id,
+  title,
+  description,
+  version,
+  repository,
+}: RenameOptions = {}) {
   if (id !== undefined && !/^[a-z][a-z0-9-]*$/.test(id))
     throw new Error("--id must use lowercase letters, numbers, and hyphens, starting with a letter.");
   if (title !== undefined && (typeof title !== "string" || !title.trim() || /[\r\n]/.test(title)))
@@ -127,7 +155,7 @@ export async function planRename({ projectRoot = PROJECT_ROOT, id, title, descri
   return changes.filter((change) => change.after !== change.before);
 }
 
-export async function renameModule(options = {}) {
+export async function renameModule(options: RenameOptions = {}) {
   const changes = await planRename(options);
   if (options.dryRun) return changes.map((change) => change.relative);
   const staged = [];

@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { PROJECT_ROOT, readManifest } from "./config.js";
-import { parseReleaseTag } from "./verify-package.js";
+import { PROJECT_ROOT, readManifest } from "./config.ts";
+import { parseReleaseTag } from "./verify-package.ts";
 
 export const LANGUAGE_NAMESPACE = "__MODULE_ID__";
 
-function requireIdentity(condition, message) {
+function requireIdentity(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
@@ -39,7 +39,7 @@ export async function validateProjectIdentity({ projectRoot = PROJECT_ROOT } = {
     ["MODULE_ID", "id"],
     ["MODULE_TITLE", "title"],
     ["MODULE_VERSION", "version"],
-  ]) {
+  ] as const) {
     requireIdentity(
       constants[name] === manifest[field],
       `src/scripts/constants.ts ${name} must match src/module.json ${field}.`,
@@ -52,8 +52,14 @@ export async function validateProjectIdentity({ projectRoot = PROJECT_ROOT } = {
   return { manifest, packageJson, constants };
 }
 
-export function renderLanguageSource(bytes, { moduleId, filename = "Language source" }) {
-  requireIdentity(/^[a-z][a-z0-9-]*$/u.test(moduleId), "A valid module ID is required to render translations.");
+export function renderLanguageSource(
+  bytes: Buffer,
+  { moduleId, filename = "Language source" }: { moduleId?: string; filename?: string },
+) {
+  requireIdentity(
+    typeof moduleId === "string" && /^[a-z][a-z0-9-]*$/u.test(moduleId),
+    "A valid module ID is required to render translations.",
+  );
   const translations = JSON.parse(bytes.toString("utf8"));
   requireIdentity(
     translations &&

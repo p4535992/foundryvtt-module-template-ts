@@ -1,6 +1,6 @@
 # Development
 
-Vite builds the TypeScript runtime into the ES module that Foundry loads. Node.js runs the development tools.
+Vite builds the TypeScript runtime into the ES module that Foundry loads. Node 24 runs the TypeScript development tools in `build/` directly. `npm run typecheck` checks the browser code and the Node tools using separate TypeScript configurations.
 
 ## Project layout
 
@@ -21,7 +21,7 @@ The build copies static resources explicitly. It transforms the `__MODULE_ID__` 
 
 Assets imported through TypeScript or styles are emitted under `scripts/generated-assets/`. This separate namespace keeps Vite-generated files safe when the static `assets/` directory is synchronized.
 
-Keep runtime imports relative and use the `.ts` extension for TypeScript modules. Read runtime identity from the literal exports in `src/scripts/constants.ts`. Keep `MODULE_ID`, `MODULE_TITLE`, and `MODULE_VERSION` consistent with `src/module.json` and `package.json`. `build/identity.js` validates that three-file contract before generating resources.
+Keep runtime imports relative and use the `.ts` extension for TypeScript modules. Read runtime identity from the literal exports in `src/scripts/constants.ts`. Keep `MODULE_ID`, `MODULE_TITLE`, and `MODULE_VERSION` consistent with `src/module.json` and `package.json`. `build/identity.ts` validates that three-file contract before generating resources.
 
 ## Local setup
 

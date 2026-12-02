@@ -3,16 +3,16 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { EventEmitter } from "node:events";
-import { cleanModuleDirectory, prepareModuleDirectory } from "../build/clean.js";
-import { createResourcesPlugin, runBuild, syncStaticResources, watchStaticResources } from "../build/build.js";
-import { PROJECT_ROOT, getModuleDirectory, readManifest } from "../build/config.js";
-import { validateProjectIdentity } from "../build/identity.js";
-import { checkSource } from "../build/check-source.js";
-import { checkDistribution } from "../build/check-dist.js";
-import { linkModule } from "../build/link.js";
-import { createFoundryLaunch, startFoundry } from "../build/foundry.js";
-import { getPackJobs, runPacks } from "../build/packs.js";
-import { renameModule } from "../build/rename.js";
+import { cleanModuleDirectory, prepareModuleDirectory } from "../build/clean.ts";
+import { createResourcesPlugin, runBuild, syncStaticResources, watchStaticResources } from "../build/build.ts";
+import { PROJECT_ROOT, getModuleDirectory, readManifest } from "../build/config.ts";
+import { validateProjectIdentity } from "../build/identity.ts";
+import { checkSource } from "../build/check-source.ts";
+import { checkDistribution } from "../build/check-dist.ts";
+import { linkModule } from "../build/link.ts";
+import { createFoundryLaunch, startFoundry } from "../build/foundry.ts";
+import { getPackJobs, runPacks } from "../build/packs.ts";
+import { renameModule } from "../build/rename.ts";
 
 async function write(file, content) {
   await fs.mkdir(path.dirname(file), { recursive: true });
@@ -88,7 +88,7 @@ async function fixture(t) {
   );
   await write(path.join(root, "README.md"), "# Old Module\nOld description\nhttps://github.com/example/old-module\n");
   await write(path.join(root, "wiki/runtime.md"), "# Old Module runtime\n\nUse old-module.\n");
-  await write(path.join(root, "build/example-helper.js"), 'export const moduleId = "old-module";\n');
+  await write(path.join(root, "build/example-helper.ts"), 'export const moduleId = "old-module";\n');
   await write(
     path.join(root, "CHANGELOG.md"),
     "# Changelog\n\n## [0.1.0] - 2026-11-19\n\n- Added Old Module (`old-module`).\n\n[0.1.0]: https://github.com/example/old-module/releases/tag/v0.1.0\n",
@@ -227,7 +227,7 @@ test("renaming updates only identity files and generated lock metadata with safe
     "README.md",
     "CHANGELOG.md",
     "wiki/runtime.md",
-    "build/example-helper.js",
+    "build/example-helper.ts",
     "upstream.json",
   ];
   const before = new Map(

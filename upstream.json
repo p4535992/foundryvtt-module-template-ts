@@ -5,12 +5,8 @@
   "reviewedOn": "2026-12-02",
   "files": [
     {
-      "path": ".github/workflows/publish.yml",
-      "gitBlobSha": "008d61367c2419eae8a8f99c1325537847ae5233"
-    },
-    {
       "path": ".github/workflows/release.yml",
-      "gitBlobSha": "05e6744f01a1f6fa02a461a94fdf5bc6e51023c1"
+      "gitBlobSha": "a586ad16c4437f8763e4bd1151fd5114f17b6164"
     },
     {
       "path": "LICENSE",
@@ -18,63 +14,67 @@
     },
     {
       "path": "README.md",
-      "gitBlobSha": "136a15cfbcb0c4110dd3393d672330aee8213361"
+      "gitBlobSha": "6b33ac037132e23b5b4e64ce96f3955a25415cf1"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
       "gitBlobSha": "ea15eadbe690dd51b31a85b9c1b28b57ee90e820"
     },
     {
-      "path": "build/build.js",
-      "gitBlobSha": "78eaad210f610b4a1734d6cd69ed6429d2409ace"
+      "path": "build/build.ts",
+      "gitBlobSha": "7ebf48cc6dabe26cc43729914a3daa2d1b4a1692"
     },
     {
-      "path": "build/check-dist.js",
-      "gitBlobSha": "b184185dfc370538a0a80e7b0f4da970e3d92a9b"
+      "path": "build/check-dist.ts",
+      "gitBlobSha": "27f45af145667048a90a328d78e1fe714ba2e0c0"
     },
     {
-      "path": "build/check-source.js",
-      "gitBlobSha": "a53881456d05979df7f0d220b77b8b860f4c477c"
+      "path": "build/check-source.ts",
+      "gitBlobSha": "a8ec90b990db95210a77e27d738f95fd6e7a8af2"
     },
     {
-      "path": "build/clean.js",
-      "gitBlobSha": "875999542a2be8e098d8ba6dd2514851f1a68573"
+      "path": "build/clean.ts",
+      "gitBlobSha": "542c8c06ed3a99fe85ddd669a0eb6dc7ce7bfd74"
     },
     {
-      "path": "build/config.js",
-      "gitBlobSha": "69f0bd85704299d0c214094c82d721b5c605e450"
+      "path": "build/config.ts",
+      "gitBlobSha": "5bd1bc2d3a095d0e9cf50e45af7223fdd74bd136"
     },
     {
-      "path": "build/foundry.js",
-      "gitBlobSha": "4c8cac3cea62480595a7c34019759adff43712c7"
+      "path": "build/foundry-cli.d.ts",
+      "gitBlobSha": "8d206937df9881ad7e26deb5c85369b897967725"
     },
     {
-      "path": "build/identity.js",
-      "gitBlobSha": "e760b5ccff32c1c342715c8a468ac2c49e1c8f14"
+      "path": "build/foundry.ts",
+      "gitBlobSha": "83c69ebf23ca62b782fc658cc71476f4c975b046"
     },
     {
-      "path": "build/link.js",
-      "gitBlobSha": "6ee061ffae22f1704e6fd27cced4592583926fff"
+      "path": "build/identity.ts",
+      "gitBlobSha": "8e31d6ea227f881788b04459f87098c0189b05d6"
     },
     {
-      "path": "build/packs.js",
-      "gitBlobSha": "c4ee3931568fd58aa5d8337eb6232290b85d7a29"
+      "path": "build/link.ts",
+      "gitBlobSha": "455d7fda2d427523a7852348deed26fa7ad3e066"
     },
     {
-      "path": "build/publish-release.js",
-      "gitBlobSha": "ecfafaa38adbbb23f420668dd2b1faf3d3a09174"
+      "path": "build/packs.ts",
+      "gitBlobSha": "0000506951588c2de56ecf2141d69929bf39ca13"
     },
     {
-      "path": "build/release.js",
-      "gitBlobSha": "36fd281c62319aab648461534717450f4e2a17a2"
+      "path": "build/publish-release.ts",
+      "gitBlobSha": "f439146cdb502cab5c9e4805afddca337a453dca"
     },
     {
-      "path": "build/rename.js",
-      "gitBlobSha": "9d139d3a4a51ab3bb74f2b00e4a43bb33d23de07"
+      "path": "build/release.ts",
+      "gitBlobSha": "0e13d6f54b0dd5d14f5dd4a4c61a7724de53c1b3"
     },
     {
-      "path": "build/verify-package.js",
-      "gitBlobSha": "b34833fda77e8213db188d29fcba314c9d57715e"
+      "path": "build/rename.ts",
+      "gitBlobSha": "fd0680e7363a29d240d61cb4b54be5f02a03c5dc"
+    },
+    {
+      "path": "build/verify-package.ts",
+      "gitBlobSha": "11043f2ff4969130aa921dba4fa3fe1edbaee823"
     },
     {
       "path": "foundryconfig.example.json",
@@ -82,11 +82,11 @@
     },
     {
       "path": "package-lock.json",
-      "gitBlobSha": "1029ba9dae3cef62332e6084b793a8a1e58123e7"
+      "gitBlobSha": "6c3e5f5dd62496d25b8e686bf38aa5498e1a36e8"
     },
     {
       "path": "package.json",
-      "gitBlobSha": "a578682dad1bd99ccd4f1eef6a5626eb26155313"
+      "gitBlobSha": "abc4ca3d3590985aa83265d6a0bff26b73b8ee9c"
     },
     {
       "path": "src/foundry.d.ts",
@@ -113,12 +113,16 @@
       "gitBlobSha": "22e00f782cf3a85f08bfbde6e43596b811b02551"
     },
     {
+      "path": "src/scripts/handlebars-helpers.ts",
+      "gitBlobSha": "7ff84586f95b8e4ea2e984d9a9a2e6bd868d27ef"
+    },
+    {
       "path": "src/scripts/hooks/index.ts",
       "gitBlobSha": "d8d3054a0eaf84c9cd6425ef9cb0777044561f73"
     },
     {
       "path": "src/scripts/hooks/init.ts",
-      "gitBlobSha": "397623c5223f7fe34f23fa55ecc8335adef9a60b"
+      "gitBlobSha": "9954603f68098af3d8665a694ce1b47b42a78e51"
     },
     {
       "path": "src/scripts/hooks/setup.ts",
@@ -161,16 +165,20 @@
       "gitBlobSha": "b0b33d4aea4ea782cef0ce016b596097cf41666a"
     },
     {
+      "path": "tsconfig.build.json",
+      "gitBlobSha": "0f4e9e8d2b339a40b124523694fd6e76d87baf29"
+    },
+    {
       "path": "tsconfig.json",
       "gitBlobSha": "6d88530a686c7a44190e0b2ee15c7058449539c4"
     },
     {
-      "path": "vite.config.js",
-      "gitBlobSha": "143a4b5ce577d59eb6ad02f16799d679888b3d8a"
+      "path": "vite.config.ts",
+      "gitBlobSha": "eacd27c5f9c0d26c4cdfac0ea3c778a385f40c04"
     },
     {
       "path": "wiki/development.md",
-      "gitBlobSha": "0c9326f7c658278f2d965800b773d93405eae69c"
+      "gitBlobSha": "323fd8d023d3db4e04347e0c9da8ceea50f021ed"
     },
     {
       "path": "wiki/socketlib-migration.md",
@@ -178,12 +186,6 @@
     }
   ],
   "actionPins": [
-    {
-      "repository": "cs96and/FoundryVTT-release-package",
-      "tag": "v1",
-      "sha": "e27cef796b4dd34493c1bc29e00fc772b89715d6",
-      "verifiedOn": "2026-12-02"
-    },
     {
       "repository": "actions/checkout",
       "tag": "v7",
@@ -231,7 +233,7 @@
       ]
     },
     {
-      "localPaths": ["build/identity.js", "build/rename.js"],
+      "localPaths": ["build/identity.ts", "build/rename.ts"],
       "decision": "Original validation of the three authored identity files, structural language-root transformation, and targeted renaming with generated lockfile metadata."
     },
     {

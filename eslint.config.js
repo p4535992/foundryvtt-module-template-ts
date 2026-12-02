@@ -22,7 +22,10 @@ export default [
     ],
   },
   js.configs.recommended,
-  ...tseslint.configs.recommended.map((config) => ({ ...config, files: ["src/**/*.ts"] })),
+  ...tseslint.configs.recommended.map((config) => ({
+    ...config,
+    files: ["src/**/*.ts", "build/**/*.ts", "vite.config.ts"],
+  })),
   {
     files: ["**/*.{js,mjs,cjs}"],
     languageOptions: { ecmaVersion: "latest", sourceType: "module" },
@@ -49,7 +52,7 @@ export default [
     languageOptions: { globals: { ...globals.browser, ...foundryGlobals } },
   },
   {
-    files: ["build/**/*.{js,mjs,cjs}", "tests/**/*.{js,mjs,cjs}", "*.config.{js,mjs,cjs}"],
+    files: ["build/**/*.ts", "tests/**/*.{js,mjs,cjs}", "*.config.{js,mjs,cjs,ts}"],
     languageOptions: { globals: globals.node },
   },
   {

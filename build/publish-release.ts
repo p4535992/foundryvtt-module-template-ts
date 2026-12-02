@@ -2,15 +2,46 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
-import { PROJECT_ROOT, isMain, reportError } from "./config.js";
-import { parseReleaseTag, validateRepository, verifyPackage } from "./verify-package.js";
-import { renderChangelogSection, renderInstallationSection, updateReleaseBody } from "./release.js";
+import { PROJECT_ROOT, isMain, reportError } from "./config.ts";
+import { parseReleaseTag, validateRepository, verifyPackage } from "./verify-package.ts";
+import { renderChangelogSection, renderInstallationSection, updateReleaseBody } from "./release.ts";
 
 const COMMIT_PATTERN = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/iu;
 const ASSET_NAMES = ["module.json", "module.zip"];
 
-export function normalizeReleaseRequest(version, channel, commit) {
-  if (!["stable", "prerelease"].includes(channel)) {
+type ReleaseRequest = ReturnType<typeof normalizeReleaseRequest>;
+interface Release {
+  id: number;
+  tag_name: string;
+  prerelease: boolean;
+  draft: boolean;
+  body: string | null;
+  html_url?: string;
+}
+interface ReleaseAsset {
+  id: number;
+  name: string;
+  state: string;
+  size: number;
+  digest?: string | null;
+}
+interface GitObject {
+  sha: string;
+  type: string;
+}
+interface RequestOptions {
+  json?: Record<string, unknown>;
+  body?: Buffer;
+  contentType?: string;
+  upload?: boolean;
+}
+interface GitHubApi {
+  request<T>(method: string, resource: string, options?: RequestOptions): Promise<T>;
+}
+type ArtifactFile = ReturnType<typeof loadArtifacts>["files"][number];
+
+export function normalizeReleaseRequest(version: unknown, channel: unknown, commit: unknown) {
+  if (channel !== "stable" && channel !== "prerelease") {
     throw new Error("Release channel must be stable or prerelease.");
   }
   const parsed = parseReleaseTag(version);
@@ -28,14 +59,18 @@ export function normalizeReleaseRequest(version, channel, commit) {
   return { version: parsed.version, tag: parsed.version, channel, commit: commit.toLowerCase(), prerelease };
 }
 
-export function publicationMarker({ tag, channel, commit }) {
+export function publicationMarker({ tag, channel, commit }: Pick<ReleaseRequest, "tag" | "channel" | "commit">) {
   return `<!-- foundry-module-template:publication ${tag} ${channel} ${commit} -->`;
 }
 
-export function createGitHubApi(token, fetchImplementation = fetch) {
+export function createGitHubApi(token: string | undefined, fetchImplementation = fetch): GitHubApi {
   if (typeof token !== "string" || !token.trim()) throw new Error("GH_TOKEN is required to publish a release.");
   return {
-    async request(method, resource, { json, body, contentType, upload = false } = {}) {
+    async request<T>(
+      method: string,
+      resource: string,
+      { json, body, contentType, upload = false }: RequestOptions = {},
+    ): Promise<T> {
       if (!resource.startsWith("/repos/") || resource.includes("#")) {
         throw new Error("GitHub requests must use repository API paths.");
       }
@@ -55,27 +90,26 @@ export function createGitHubApi(token, fetchImplementation = fetch) {
       });
       if (!response.ok) {
         const error = new Error(`GitHub returned HTTP ${response.status} for ${method} ${resource}.`);
-        error.status = response.status;
-        throw error;
+        throw Object.assign(error, { status: response.status });
       }
-      return response.status === 204 ? null : response.json();
+      return (response.status === 204 ? null : await response.json()) as T;
     },
   };
 }
 
-async function optionalGet(api, resource) {
+async function optionalGet<T>(api: GitHubApi, resource: string) {
   try {
-    return await api.request("GET", resource);
+    return await api.request<T>("GET", resource);
   } catch (error) {
-    if (error.status === 404) return null;
+    if (error instanceof Error && "status" in error && error.status === 404) return null;
     throw error;
   }
 }
 
-async function listAll(api, resource) {
-  const items = [];
+async function listAll<T>(api: GitHubApi, resource: string): Promise<T[]> {
+  const items: T[] = [];
   for (let page = 1; page <= 100; page += 1) {
-    const result = await api.request("GET", `${resource}?per_page=100&page=${page}`);
+    const result = await api.request<T[]>("GET", `${resource}?per_page=100&page=${page}`);
     if (!Array.isArray(result)) throw new Error("GitHub returned an invalid collection.");
     items.push(...result);
     if (result.length < 100) return items;
@@ -83,8 +117,8 @@ async function listAll(api, resource) {
   throw new Error("GitHub collection exceeds the supported pagination limit.");
 }
 
-async function tagCommit(api, base, tag) {
-  const reference = await optionalGet(api, `${base}/git/ref/tags/${encodeURIComponent(tag)}`);
+async function tagCommit(api: GitHubApi, base: string, tag: string) {
+  const reference = await optionalGet<{ object: GitObject }>(api, `${base}/git/ref/tags/${encodeURIComponent(tag)}`);
   if (!reference) return null;
   let object = reference.object;
   const seen = new Set();
@@ -95,18 +129,18 @@ async function tagCommit(api, base, tag) {
     if (object.type === "commit") return object.sha.toLowerCase();
     if (object.type !== "tag") throw new Error("The release tag must reference a Git commit.");
     seen.add(object.sha);
-    object = (await api.request("GET", `${base}/git/tags/${object.sha}`)).object;
+    object = (await api.request<{ object: GitObject }>("GET", `${base}/git/tags/${object.sha}`)).object;
   }
   throw new Error("The annotated release tag has too many nested tag objects.");
 }
 
-function assertMatchingCommit(actual, request) {
+function assertMatchingCommit(actual: string | null, request: ReleaseRequest) {
   if (actual !== request.commit) {
     throw new Error(`Tag ${request.tag} points to a different commit. Existing tags are never moved.`);
   }
 }
 
-function assertOwnedDraft(release, request) {
+function assertOwnedDraft(release: Release, request: ReleaseRequest) {
   if (!release.draft) throw new Error("The release is already published; published releases are never replaced.");
   if (
     !Number.isSafeInteger(release.id) ||
@@ -120,7 +154,7 @@ function assertOwnedDraft(release, request) {
   }
 }
 
-function compareStableVersions(left, right) {
+function compareStableVersions(left: string, right: string) {
   const a = parseReleaseTag(left).version.split("+")[0];
   // Interpret historical tags for comparison without allowing prefixes on new releases.
   const previousTag = typeof right === "string" && right.startsWith("v") ? right.slice(1) : right;
@@ -134,9 +168,9 @@ function compareStableVersions(left, right) {
   return 0;
 }
 
-async function assertStablePromotion(api, base, request) {
+async function assertStablePromotion(api: GitHubApi, base: string, request: ReleaseRequest) {
   if (request.prerelease) return;
-  const latest = await optionalGet(api, `${base}/releases/latest`);
+  const latest = await optionalGet<Release>(api, `${base}/releases/latest`);
   if (latest && compareStableVersions(request.version, latest.tag_name) <= 0) {
     throw new Error(
       "A stable release must be newer than the current latest stable release; the update feed cannot move backwards.",
@@ -144,7 +178,7 @@ async function assertStablePromotion(api, base, request) {
   }
 }
 
-function assetMatches(asset, file, { requireDigest = false } = {}) {
+function assetMatches(asset: ReleaseAsset, file: ArtifactFile, { requireDigest = false } = {}) {
   return (
     asset.name === file.name &&
     asset.state === "uploaded" &&
@@ -153,7 +187,7 @@ function assetMatches(asset, file, { requireDigest = false } = {}) {
   );
 }
 
-function assertExpectedAssets(assets) {
+function assertExpectedAssets(assets: ReleaseAsset[]) {
   const names = new Set();
   for (const asset of assets) {
     if (
@@ -168,7 +202,7 @@ function assertExpectedAssets(assets) {
   }
 }
 
-function loadArtifacts(artifactDirectory, request, repository) {
+function loadArtifacts(artifactDirectory: string, request: ReleaseRequest, repository: string) {
   const directory = path.resolve(artifactDirectory);
   const info = fs.lstatSync(directory);
   if (!info.isDirectory() || info.isSymbolicLink()) throw new Error("Artifacts must be in a regular directory.");
@@ -206,16 +240,27 @@ export async function publishRelease({
   projectRoot = PROJECT_ROOT,
   artifactDirectory = path.join(projectRoot, "artifacts"),
   api,
+}: {
+  version?: string;
+  channel?: string;
+  commit?: string;
+  repository?: string;
+  draftOnly?: boolean;
+  projectRoot?: string;
+  artifactDirectory?: string;
+  api?: GitHubApi;
 }) {
   const request = normalizeReleaseRequest(version, channel, commit);
-  validateRepository(repository);
+  repository = validateRepository(repository);
   const artifacts = loadArtifacts(artifactDirectory, request, repository);
   api ??= createGitHubApi(process.env.GH_TOKEN);
   const base = `/repos/${repository}`;
   const currentCommit = await tagCommit(api, base, request.tag);
   if (currentCommit) assertMatchingCommit(currentCommit, request);
 
-  const matching = (await listAll(api, `${base}/releases`)).filter((release) => release.tag_name === request.tag);
+  const matching = (await listAll<Release>(api, `${base}/releases`)).filter(
+    (release) => release.tag_name === request.tag,
+  );
   if (matching.length > 1) throw new Error("Multiple releases use this tag; publication is ambiguous.");
   let release = matching[0];
   if (release) {
@@ -228,13 +273,13 @@ export async function publishRelease({
     try {
       await api.request("POST", `${base}/git/refs`, { json: { ref: `refs/tags/${request.tag}`, sha: request.commit } });
     } catch (error) {
-      if (error.status !== 422) throw error;
+      if (!(error instanceof Error && "status" in error && error.status === 422)) throw error;
       assertMatchingCommit(await tagCommit(api, base, request.tag), request);
     }
   }
   if (!release) {
     const body = updateReleaseBody(publicationMarker(request) + "\n", artifacts.installation, artifacts.changes);
-    release = await api.request("POST", `${base}/releases`, {
+    release = await api.request<Release>("POST", `${base}/releases`, {
       json: {
         tag_name: request.tag,
         target_commitish: request.commit,
@@ -249,13 +294,13 @@ export async function publishRelease({
   }
 
   const assetPath = `${base}/releases/${release.id}/assets`;
-  const existingAssets = await listAll(api, assetPath);
+  const existingAssets = await listAll<ReleaseAsset>(api, assetPath);
   assertExpectedAssets(existingAssets);
   for (const file of artifacts.files) {
     const existing = existingAssets.find((asset) => asset.name === file.name);
     if (existing && assetMatches(existing, file, { requireDigest: true })) continue;
     if (existing) await api.request("DELETE", `${base}/releases/assets/${existing.id}`);
-    const uploaded = await api.request("POST", `${assetPath}?name=${encodeURIComponent(file.name)}`, {
+    const uploaded = await api.request<ReleaseAsset>("POST", `${assetPath}?name=${encodeURIComponent(file.name)}`, {
       upload: true,
       body: file.bytes,
       contentType: file.contentType,
@@ -264,7 +309,7 @@ export async function publishRelease({
       throw new Error(`GitHub did not confirm the expected uploaded asset: ${file.name}`);
   }
 
-  const confirmedAssets = await listAll(api, assetPath);
+  const confirmedAssets = await listAll<ReleaseAsset>(api, assetPath);
   assertExpectedAssets(confirmedAssets);
   if (
     confirmedAssets.length !== artifacts.files.length ||
@@ -273,10 +318,10 @@ export async function publishRelease({
     throw new Error("Both expected assets must be confirmed before the draft can be published.");
   }
   assertMatchingCommit(await tagCommit(api, base, request.tag), request);
-  const freshRelease = await api.request("GET", `${base}/releases/${release.id}`);
+  const freshRelease = await api.request<Release>("GET", `${base}/releases/${release.id}`);
   assertOwnedDraft(freshRelease, request);
   await assertStablePromotion(api, base, request);
-  const updated = await api.request("PATCH", `${base}/releases/${release.id}`, {
+  const updated = await api.request<Release>("PATCH", `${base}/releases/${release.id}`, {
     json: {
       body: updateReleaseBody(freshRelease.body, artifacts.installation, artifacts.changes),
       draft: draftOnly,

@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { PROJECT_ROOT, getModuleDirectory, isMain, readManifest, reportError } from "./config.js";
+import { PROJECT_ROOT, getModuleDirectory, isMain, readManifest, reportError } from "./config.ts";
 
-async function statIfPresent(file) {
+async function statIfPresent(file: string) {
   try {
     return await fs.lstat(file);
   } catch (error) {
-    if (error.code === "ENOENT") return null;
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
     throw error;
   }
 }

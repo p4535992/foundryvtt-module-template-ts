@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { PROJECT_ROOT, getModuleDirectory, isMain, readManifest, reportError } from "./config.js";
-import { runPacks } from "./packs.js";
-import { collectModuleFiles, verifyModuleDirectory, verifyModuleFiles } from "./verify-package.js";
+import { PROJECT_ROOT, getModuleDirectory, isMain, readManifest, reportError } from "./config.ts";
+import { runPacks } from "./packs.ts";
+import { collectModuleFiles, verifyModuleDirectory, verifyModuleFiles } from "./verify-package.ts";
 
 export async function checkDistribution({ projectRoot = PROJECT_ROOT } = {}) {
   const built = getModuleDirectory("dist", projectRoot);

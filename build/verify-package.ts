@@ -1,15 +1,23 @@
+import type { Manifest } from "./config.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { PROJECT_ROOT, getModuleDirectory, isMain } from "./config.js";
-import { assertArchivePath, decodeZip, MAX_UNCOMPRESSED_BYTES } from "./zip.js";
+import { PROJECT_ROOT, getModuleDirectory, isMain, reportError } from "./config.ts";
+import { assertArchivePath, decodeZip, MAX_UNCOMPRESSED_BYTES } from "./zip.ts";
 
 const RUNTIME_DIRECTORIES = new Set(["assets", "lang", "styles", "templates", "scripts", "packs", "chunks", "wiki"]);
 const ROOT_FILES = new Set(["module.json", "README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md"]);
 const REQUIRED_FILES = ["module.json", "README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md"];
 const CHANGE_CATEGORIES = new Set(["Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"]);
 
-export function validateModuleId(id) {
+interface VerificationOptions {
+  tag?: string;
+  repository?: string;
+  release?: boolean;
+}
+export type ChangelogEntry = ReturnType<typeof extractChangelogEntry>;
+
+export function validateModuleId(id: unknown) {
   if (typeof id !== "string" || !/^[a-z][a-z0-9-]*$/u.test(id)) {
     throw new Error(
       "Module id must start with a lowercase letter and contain only lowercase letters, digits, and hyphens.",
@@ -18,7 +26,7 @@ export function validateModuleId(id) {
   return id;
 }
 
-export function parseReleaseTag(tag) {
+export function parseReleaseTag(tag: unknown) {
   if (typeof tag !== "string") throw new Error("A release tag is required.");
   const version = tag;
   const match =
@@ -32,7 +40,7 @@ export function parseReleaseTag(tag) {
 }
 
 export function readProjectReleaseVersion(projectRoot = PROJECT_ROOT) {
-  const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, "src", "module.json"), "utf8"));
+  const manifest: Manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, "src", "module.json"), "utf8"));
   const packageJson = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
   const { version } = parseReleaseTag(manifest?.version);
   if (packageJson?.version !== version) {
@@ -41,7 +49,7 @@ export function readProjectReleaseVersion(projectRoot = PROJECT_ROOT) {
   return version;
 }
 
-export function extractChangelogEntry(changelog, tag) {
+export function extractChangelogEntry(changelog: string, tag: unknown) {
   const { version } = parseReleaseTag(tag);
   if (typeof changelog !== "string") throw new Error("CHANGELOG.md must contain Markdown text.");
   const lines = changelog.replaceAll("\r\n", "\n").split("\n");
@@ -63,7 +71,12 @@ export function extractChangelogEntry(changelog, tag) {
   const datedHeading = /^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})$/u.exec(lines[start]);
   const date = datedHeading?.[2];
   const parsedDate = date ? new Date(date + "T00:00:00.000Z") : undefined;
-  if (!date || !Number.isFinite(parsedDate?.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+  if (
+    !date ||
+    !parsedDate ||
+    !Number.isFinite(parsedDate.getTime()) ||
+    parsedDate.toISOString().slice(0, 10) !== date
+  ) {
     throw new Error("CHANGELOG.md entry [" + version + "] requires a valid YYYY-MM-DD date.");
   }
   let end = start + 1;
@@ -88,7 +101,9 @@ export function extractChangelogEntry(changelog, tag) {
       throw new Error("CHANGELOG.md contains an unknown or duplicate change category: " + category);
     }
     seen.add(category);
-    const items = content.map((line) => /^\s*[-*]\s+(.+)$/u.exec(line)?.[1]?.trim()).filter(Boolean);
+    const items = content
+      .map((line) => /^\s*[-*]\s+(.+)$/u.exec(line)?.[1]?.trim())
+      .filter((item): item is string => Boolean(item));
     if (!items.length || items.some((item) => /^(?:TODO|TBD|pending|none|n\/a|no changes)[.!]?$/iu.test(item))) {
       throw new Error("CHANGELOG.md category " + category + " must contain a meaningful change.");
     }
@@ -98,7 +113,7 @@ export function extractChangelogEntry(changelog, tag) {
   return { version, date, body: completeBody };
 }
 
-export function validateRepository(repository) {
+export function validateRepository(repository: unknown) {
   if (
     typeof repository !== "string" ||
     !/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9][A-Za-z0-9._-]*$/u.test(repository) ||
@@ -109,12 +124,12 @@ export function validateRepository(repository) {
   return repository;
 }
 
-export function releaseUrls(repository, tag) {
-  validateRepository(repository);
+export function releaseUrls(repository: unknown, tag: unknown) {
+  const validRepository = validateRepository(repository);
   const { version } = parseReleaseTag(tag);
   const prerelease = version.split("+", 1)[0].includes("-");
-  const base = "https://github.com/" + repository;
-  const releaseBase = base + "/releases/download/" + encodeURIComponent(tag);
+  const base = "https://github.com/" + validRepository;
+  const releaseBase = base + "/releases/download/" + encodeURIComponent(version);
   const stableManifest = base + "/releases/latest/download/module.json";
   const attachedManifest = releaseBase + "/module.json";
   return {
@@ -128,7 +143,7 @@ export function releaseUrls(repository, tag) {
   };
 }
 
-function normalizeManifestPath(value) {
+function normalizeManifestPath(value: unknown) {
   if (typeof value !== "string") throw new Error("Manifest asset paths must be strings.");
   const normalized = value.startsWith("./") ? value.slice(2) : value;
   assertArchivePath(normalized);
@@ -136,7 +151,7 @@ function normalizeManifestPath(value) {
   return normalized;
 }
 
-function assertRuntimePath(name) {
+function assertRuntimePath(name: string) {
   assertArchivePath(name);
   const parts = name.split("/");
   if (
@@ -153,10 +168,10 @@ function assertRuntimePath(name) {
   }
 }
 
-export function collectModuleFiles(directory, { packsDirectory } = {}) {
+export function collectModuleFiles(directory: string, { packsDirectory }: { packsDirectory?: string } = {}) {
   const root = path.resolve(directory);
-  const files = new Map();
-  function walk(current, prefix = "") {
+  const files = new Map<string, Buffer>();
+  function walk(current: string, prefix = "") {
     const info = fs.lstatSync(current);
     if (info.isSymbolicLink()) throw new Error("Release input cannot contain symbolic links: " + current);
     if (!info.isDirectory()) throw new Error("Module directory is not a directory: " + current);
@@ -180,15 +195,27 @@ export function collectModuleFiles(directory, { packsDirectory } = {}) {
   return files;
 }
 
-export function verifyModuleFiles(files, { tag, repository, release = false } = {}) {
+interface VerifiedModule {
+  manifest: Manifest;
+  fileCount: number;
+  changelog?: ChangelogEntry;
+}
+export function verifyModuleFiles(
+  files: Map<string, Buffer>,
+  options: VerificationOptions & { release: true },
+): VerifiedModule & { changelog: ChangelogEntry };
+export function verifyModuleFiles(files: Map<string, Buffer>, options?: VerificationOptions): VerifiedModule;
+export function verifyModuleFiles(
+  files: Map<string, Buffer>,
+  { tag, repository, release = false }: VerificationOptions = {},
+) {
   for (const name of files.keys()) assertRuntimePath(name);
   for (const name of REQUIRED_FILES) {
-    if (!files.has(name) || !files.get(name).length)
-      throw new Error("Required distribution file is missing or empty: " + name);
+    if (!files.get(name)?.length) throw new Error("Required distribution file is missing or empty: " + name);
   }
-  let manifest;
+  let manifest: Manifest;
   try {
-    manifest = JSON.parse(files.get("module.json").toString("utf8"));
+    manifest = JSON.parse(files.get("module.json")!.toString("utf8"));
   } catch (error) {
     throw new Error("Distribution module.json is invalid JSON.", { cause: error });
   }
@@ -198,20 +225,20 @@ export function verifyModuleFiles(files, { tag, repository, release = false } = 
   if (manifest.compatibility?.minimum == null) {
     throw new Error("Manifest compatibility.minimum is required.");
   }
-  for (const field of ["minimum", "verified", "maximum"]) {
+  for (const field of ["minimum", "verified", "maximum"] as const) {
     const value = manifest.compatibility[field];
     if (value != null && !/^\d+(?:\.\d+)*$/u.test(String(value))) {
       throw new Error("Manifest compatibility." + field + " must be a Foundry version when supplied.");
     }
   }
-  function requireFile(value) {
+  function requireFile(value: unknown) {
     const name = normalizeManifestPath(value);
     if (!files.has(name)) throw new Error("Manifest refers to a missing file: " + name);
   }
   if (!Array.isArray(manifest.esmodules) || manifest.esmodules.length === 0) {
     throw new Error("Manifest must declare at least one ES module.");
   }
-  for (const field of ["esmodules", "scripts", "styles"]) {
+  for (const field of ["esmodules", "scripts", "styles"] as const) {
     if (manifest[field] != null && !Array.isArray(manifest[field]))
       throw new Error("Manifest " + field + " must be an array.");
     for (const asset of manifest[field] ?? []) requireFile(asset);
@@ -222,7 +249,7 @@ export function verifyModuleFiles(files, { tag, repository, release = false } = 
     if (!language.lang || !language.name) throw new Error("Each language requires lang, name, and path.");
     requireFile(language.path);
     try {
-      JSON.parse(files.get(normalizeManifestPath(language.path)).toString("utf8"));
+      JSON.parse(files.get(normalizeManifestPath(language.path))!.toString("utf8"));
     } catch (error) {
       throw new Error("Invalid language JSON: " + language.path, { cause: error });
     }
@@ -250,18 +277,28 @@ export function verifyModuleFiles(files, { tag, repository, release = false } = 
     }
     if (manifest.download !== expected.download)
       throw new Error("Manifest download must point to module.zip on the exact release tag.");
-    changelog = extractChangelogEntry(files.get("CHANGELOG.md").toString("utf8"), parsed.tag);
+    changelog = extractChangelogEntry(files.get("CHANGELOG.md")!.toString("utf8"), parsed.tag);
   }
   return { manifest, fileCount: files.size, changelog };
 }
 
-export function verifyModuleDirectory(directory, options = {}) {
+export function verifyModuleDirectory(directory: string, options: VerificationOptions = {}) {
   return verifyModuleFiles(collectModuleFiles(directory), options);
 }
 
-export function verifyPackage({ manifestPath, zipPath, tag, repository }) {
+export function verifyPackage({
+  manifestPath,
+  zipPath,
+  tag,
+  repository,
+}: {
+  manifestPath: string;
+  zipPath: string;
+  tag?: string;
+  repository?: string;
+}) {
   const manifestBytes = fs.readFileSync(manifestPath);
-  const manifest = JSON.parse(manifestBytes.toString("utf8"));
+  const manifest: Manifest = JSON.parse(manifestBytes.toString("utf8"));
   validateModuleId(manifest.id);
   const archiveStat = fs.statSync(zipPath);
   if (archiveStat.size > MAX_UNCOMPRESSED_BYTES + 16 * 1024 * 1024) {
@@ -269,7 +306,7 @@ export function verifyPackage({ manifestPath, zipPath, tag, repository }) {
   }
   const archive = decodeZip(fs.readFileSync(zipPath));
   const prefix = manifest.id + "/";
-  const files = new Map();
+  const files = new Map<string, Buffer>();
   for (const [name, data] of archive) {
     if (!name.startsWith(prefix)) throw new Error("Every ZIP entry must be inside the module id directory.");
     if (name.endsWith("/")) continue;
@@ -307,7 +344,6 @@ if (isMain(import.meta.url)) {
   try {
     main();
   } catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
+    reportError(error);
   }
 }

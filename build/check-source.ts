@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { PROJECT_ROOT, isMain, reportError } from "./config.js";
-import { renderLanguageSource, validateProjectIdentity } from "./identity.js";
+import { PROJECT_ROOT, errorMessage, isMain, reportError } from "./config.ts";
+import { renderLanguageSource, validateProjectIdentity } from "./identity.ts";
 
-async function collectFiles(directory) {
+async function collectFiles(directory: string): Promise<string[]> {
   const files = [];
   for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
@@ -14,11 +14,11 @@ async function collectFiles(directory) {
   return files;
 }
 
-function requireCondition(condition, message) {
+function requireCondition(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-function isRelativePath(value) {
+function isRelativePath(value: unknown): value is string {
   return (
     typeof value === "string" &&
     value.length > 0 &&
@@ -29,7 +29,7 @@ function isRelativePath(value) {
   );
 }
 
-function validateTranslations(value, file, prefix = "") {
+function validateTranslations(value: unknown, file: string, prefix = "") {
   requireCondition(value && typeof value === "object" && !Array.isArray(value), `${file}: expected an object`);
   for (const [key, child] of Object.entries(value)) {
     const current = prefix ? `${prefix}.${key}` : key;
@@ -50,6 +50,7 @@ export async function checkSource({ projectRoot = PROJECT_ROOT } = {}) {
   const rootFiles = [
     "package.json",
     "tsconfig.json",
+    "tsconfig.build.json",
     ".prettierrc.json",
     "foundryconfig.example.json",
     "upstream.json",
@@ -60,7 +61,7 @@ export async function checkSource({ projectRoot = PROJECT_ROOT } = {}) {
       await fs.access(file);
       existingRootFiles.push(file);
     } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+      if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
     }
   }
   const jsonFiles = [...existingRootFiles, ...sourceFiles.filter((file) => file.endsWith(".json"))];
@@ -68,7 +69,7 @@ export async function checkSource({ projectRoot = PROJECT_ROOT } = {}) {
     try {
       JSON.parse(await fs.readFile(file, "utf8"));
     } catch (error) {
-      throw new Error(`Invalid JSON in ${path.relative(projectRoot, file)}: ${error.message}`, { cause: error });
+      throw new Error(`Invalid JSON in ${path.relative(projectRoot, file)}: ${errorMessage(error)}`, { cause: error });
     }
   }
 

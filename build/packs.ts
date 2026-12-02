@@ -1,10 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { PROJECT_ROOT, getModuleDirectory, isMain, readManifest, reportError } from "./config.js";
-import { prepareModuleDirectory } from "./clean.js";
+import { PROJECT_ROOT, errorMessage, getModuleDirectory, isMain, readManifest, reportError } from "./config.ts";
+import { prepareModuleDirectory } from "./clean.ts";
 
-export function getPackJobs({ projectRoot = PROJECT_ROOT, outRoot = "dist", pack } = {}) {
+interface PackSelection {
+  projectRoot?: string;
+  outRoot?: string;
+  pack?: string;
+}
+interface PackOptions extends PackSelection {
+  action?: string;
+  force?: boolean;
+  cli?: Pick<typeof import("@foundryvtt/foundryvtt-cli"), "compilePack" | "extractPack">;
+}
+
+export function getPackJobs({ projectRoot = PROJECT_ROOT, outRoot = "dist", pack }: PackSelection = {}) {
   const manifest = readManifest(projectRoot);
   const seen = new Set();
   const seenPaths = new Set();
@@ -37,7 +48,7 @@ export async function runPacks({
   pack,
   force = false,
   cli,
-} = {}) {
+}: PackOptions = {}) {
   if (!["pack", "unpack"].includes(action)) throw new Error("Choose pack or unpack.");
   const jobs = getPackJobs({ projectRoot, outRoot, pack });
   if (jobs.length === 0) {
@@ -71,7 +82,7 @@ export async function runPacks({
       }
     } catch (error) {
       throw new Error(
-        `Failed to ${action} ${job.name}: ${error.message}. Close any Foundry world using the pack before trying again.`,
+        `Failed to ${action} ${job.name}: ${errorMessage(error)}. Close any Foundry world using the pack before trying again.`,
         { cause: error },
       );
     }
@@ -88,7 +99,7 @@ async function main() {
     },
   });
   if (positionals.length > 1)
-    throw new Error("Usage: node build/packs.js pack|unpack [--pack name] [--out-root path] [--force]");
+    throw new Error("Usage: node build/packs.ts pack|unpack [--pack name] [--out-root path] [--force]");
   await runPacks({
     action: positionals[0] ?? "pack",
     outRoot: values["out-root"],

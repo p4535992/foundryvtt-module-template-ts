@@ -1,19 +1,21 @@
+import type { ChangelogEntry } from "./verify-package.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { PROJECT_ROOT, readManifest, isMain } from "./config.js";
-import { encodeZip } from "./zip.js";
+import { PROJECT_ROOT, readManifest, isMain, reportError } from "./config.ts";
+import { encodeZip } from "./zip.ts";
 import {
   collectModuleFiles,
   extractChangelogEntry,
   parseReleaseTag,
   releaseUrls,
   validateModuleId,
+  validateRepository,
   verifyModuleFiles,
   verifyPackage,
-} from "./verify-package.js";
+} from "./verify-package.ts";
 
 export const INSTALL_SECTION_START = "<!-- foundry-module-template:installation:start -->";
 export const INSTALL_SECTION_END = "<!-- foundry-module-template:installation:end -->";
@@ -21,7 +23,7 @@ export const CHANGELOG_SECTION_START = "<!-- foundry-module-template:changelog:s
 export const CHANGELOG_SECTION_END = "<!-- foundry-module-template:changelog:end -->";
 const ARTIFACT_NAMES = ["module.json", "module.zip", "install-section.md", "changelog-section.md"];
 
-function prepareArtifactDirectory(directory, moduleDirectory) {
+function prepareArtifactDirectory(directory: string, moduleDirectory?: string) {
   const output = path.resolve(directory);
   if (moduleDirectory) {
     const relative = path.relative(path.resolve(moduleDirectory), output);
@@ -62,7 +64,7 @@ function prepareArtifactDirectory(directory, moduleDirectory) {
   return output;
 }
 
-function writeAtomic(filename, bytes) {
+function writeAtomic(filename: string, bytes: string | Buffer) {
   const temporary = filename + "." + process.pid + "." + randomUUID() + ".tmp";
   try {
     fs.writeFileSync(temporary, bytes, { flag: "wx" });
@@ -72,7 +74,15 @@ function writeAtomic(filename, bytes) {
   }
 }
 
-export function renderInstallationSection({ tag, repository, moduleId }) {
+export function renderInstallationSection({
+  tag,
+  repository,
+  moduleId,
+}: {
+  tag: string;
+  repository: string;
+  moduleId: string;
+}) {
   validateModuleId(moduleId);
   const { version } = parseReleaseTag(tag);
   const urls = releaseUrls(repository, tag);
@@ -97,7 +107,7 @@ export function renderInstallationSection({ tag, repository, moduleId }) {
   return text.trimEnd();
 }
 
-export function renderChangelogSection(entry) {
+export function renderChangelogSection(entry: ChangelogEntry) {
   return [
     CHANGELOG_SECTION_START,
     "## Changes in " + entry.version,
@@ -109,7 +119,12 @@ export function renderChangelogSection(entry) {
   ].join("\n");
 }
 
-function replaceManagedSection(existingBody, section, startMarker, endMarker) {
+function replaceManagedSection(
+  existingBody: string | null | undefined,
+  section: string,
+  startMarker: string,
+  endMarker: string,
+) {
   const body = existingBody ?? "";
   if (typeof body !== "string") throw new Error("Existing release body must be a string.");
   const start = body.indexOf(startMarker);
@@ -129,7 +144,11 @@ function replaceManagedSection(existingBody, section, startMarker, endMarker) {
   return body.slice(0, start) + section + body.slice(end + endMarker.length);
 }
 
-export function updateReleaseBody(existingBody, installationSection, changelogSection) {
+export function updateReleaseBody(
+  existingBody: string | null | undefined,
+  installationSection: string,
+  changelogSection?: string,
+) {
   const body = changelogSection
     ? replaceManagedSection(existingBody, changelogSection, CHANGELOG_SECTION_START, CHANGELOG_SECTION_END)
     : existingBody;
@@ -140,13 +159,23 @@ export function updateReleaseBody(existingBody, installationSection, changelogSe
  * Package an already-built module without running Vite or touching its source
  * manifest. This is also the dependency-free entry point used by fixture tests.
  */
-export function packageExistingDirectory({ moduleDirectory, artifactDirectory, tag, repository }) {
+export function packageExistingDirectory({
+  moduleDirectory,
+  artifactDirectory,
+  tag,
+  repository,
+}: {
+  moduleDirectory: string;
+  artifactDirectory: string;
+  tag: string;
+  repository: string;
+}) {
   const { version } = parseReleaseTag(tag);
   const urls = releaseUrls(repository, tag);
   const output = prepareArtifactDirectory(artifactDirectory, moduleDirectory);
   const files = collectModuleFiles(moduleDirectory);
   if (!files.has("module.json")) throw new Error("Built module.json is missing.");
-  const manifest = JSON.parse(files.get("module.json").toString("utf8"));
+  const manifest = JSON.parse(files.get("module.json")!.toString("utf8"));
   validateModuleId(manifest.id);
   Object.assign(manifest, {
     version,
@@ -175,7 +204,7 @@ export function packageExistingDirectory({ moduleDirectory, artifactDirectory, t
   return { manifest, manifestPath, zipPath, fileCount: files.size };
 }
 
-function runNodeScript(script, args) {
+function runNodeScript(script: string, args: string[]) {
   const result = spawnSync(process.execPath, [path.join(PROJECT_ROOT, script), ...args], {
     cwd: PROJECT_ROOT,
     stdio: "inherit",
@@ -191,6 +220,11 @@ export function prepareRelease({
   repository,
   artifactDirectory = path.join(PROJECT_ROOT, "artifacts"),
   keepStage = false,
+}: {
+  tag: string;
+  repository: string;
+  artifactDirectory?: string;
+  keepStage?: boolean;
 }) {
   releaseUrls(repository, tag);
   const manifest = readManifest();
@@ -204,9 +238,9 @@ export function prepareRelease({
   fs.mkdirSync(stageParent, { recursive: true });
   const stage = fs.mkdtempSync(path.join(stageParent, "release-"));
   try {
-    runNodeScript("build/build.js", ["--out-root", stage, "--mode", "production"]);
+    runNodeScript("build/build.ts", ["--out-root", stage, "--mode", "production"]);
     if ((manifest.packs ?? []).length) {
-      runNodeScript("build/packs.js", ["pack", "--out-root", stage]);
+      runNodeScript("build/packs.ts", ["pack", "--out-root", stage]);
     }
     const result = packageExistingDirectory({
       moduleDirectory: path.join(stage, manifest.id),
@@ -233,8 +267,8 @@ function main() {
   const environmentTag =
     process.env.RELEASE_TAG ?? (process.env.GITHUB_REF_TYPE === "tag" ? process.env.GITHUB_REF_NAME : undefined);
   const result = prepareRelease({
-    tag: values.tag ?? environmentTag,
-    repository: values.repository ?? process.env.GITHUB_REPOSITORY,
+    tag: parseReleaseTag(values.tag ?? environmentTag).tag,
+    repository: validateRepository(values.repository ?? process.env.GITHUB_REPOSITORY),
     artifactDirectory: values.artifacts ? path.resolve(PROJECT_ROOT, values.artifacts) : undefined,
     keepStage: values["keep-stage"],
   });
@@ -247,7 +281,6 @@ if (isMain(import.meta.url)) {
   try {
     main();
   } catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
+    reportError(error);
   }
 }

@@ -2,11 +2,11 @@
 
 ## Architecture
 
-- Keep runtime sources in strict TypeScript ES modules under src/. Use type-only imports for declarations. Keep Node build helpers in JavaScript.
+- Keep runtime sources in strict TypeScript ES modules under src/. Use type-only imports for declarations. Use strict TypeScript for the Node build tools in `build/` and load them directly with Node 24.
 - Preserve `src/module.json`, `src/module.ts`, and the `lang`, `styles`, `templates`, `assets`, and `scripts` directories beneath `src`.
 - Keep authored identity changes confined to `src/module.json`, `package.json`, and `src/scripts/constants.ts`. Use literal exported MODULE_ID, MODULE_TITLE, and MODULE_VERSION values; validate their equality with the JSON metadata and derive paths and keys from them.
 - Author translations under the `__MODULE_ID__` root and transform it structurally in build, watch, and hot mode. Inject Sass `$module-id`; do not rewrite language values, styles, or arbitrary source during a rename.
-- Keep application classes and template filenames generic. Use ModuleSettingsApplication and the real client debug setting; do not add a placeholder feature toggle or global Handlebars helper.
+- Keep application classes and template filenames generic. Use ModuleSettingsApplication and the real client debug setting; register custom Handlebars helpers through the module-scoped registry during init.
 - Keep lifecycle handlers small and make asynchronous readiness explicit.
 - Keep libWrapper optional. Do not enable demonstration patches in a fresh starter.
 - Use English for documentation, comments, workflow labels, and source translations.

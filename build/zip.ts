@@ -6,7 +6,7 @@ const UTF8 = 0x0800;
 const decoder = new TextDecoder("utf-8", { fatal: true });
 export const MAX_UNCOMPRESSED_BYTES = 512 * 1024 * 1024;
 
-export function assertArchivePath(name, { directory = false } = {}) {
+export function assertArchivePath(name: string, { directory = false } = {}) {
   // eslint-disable-next-line no-control-regex -- Archive paths must reject control characters and backslashes.
   if (typeof name !== "string" || !name || /[\u0000-\u001f\u007f\\]/u.test(name)) {
     throw new Error("Archive paths must be nonempty, portable relative paths.");
@@ -26,7 +26,7 @@ export function assertArchivePath(name, { directory = false } = {}) {
   return name;
 }
 
-function assertZip32(value, label) {
+function assertZip32(value: number, label: string) {
   if (!Number.isSafeInteger(value) || value < 0 || value >= UINT32_LIMIT) {
     throw new Error(label + " exceeds the supported ZIP32 limit.");
   }
@@ -36,7 +36,7 @@ function assertZip32(value, label) {
  * A small deterministic ZIP32 writer for release artifacts. It writes files only,
  * uses UTF-8 names and fixed timestamps, and never follows filesystem links.
  */
-export function encodeZip(files) {
+export function encodeZip(files: Map<string, Uint8Array | string> | Record<string, Uint8Array | string>) {
   const entries = files instanceof Map ? [...files] : Object.entries(files);
   if (entries.length >= ENTRY_LIMIT) throw new Error("Too many ZIP32 entries.");
   entries.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
@@ -107,7 +107,7 @@ export function encodeZip(files) {
  * Read the ZIP32 format emitted above without extracting it. Central/local
  * headers, bounds, duplicate names, file types, sizes, and CRCs are checked.
  */
-export function decodeZip(input, { maxUncompressedBytes = MAX_UNCOMPRESSED_BYTES } = {}) {
+export function decodeZip(input: Uint8Array, { maxUncompressedBytes = MAX_UNCOMPRESSED_BYTES } = {}) {
   const zip = Buffer.from(input);
   if (zip.length < 22) throw new Error("Truncated ZIP archive.");
   let endOffset = -1;
@@ -132,7 +132,7 @@ export function decodeZip(input, { maxUncompressedBytes = MAX_UNCOMPRESSED_BYTES
   ) {
     throw new Error("Multi-disk, ZIP64, or inconsistent ZIP archives are not supported.");
   }
-  const files = new Map();
+  const files = new Map<string, Buffer>();
   const ranges = [];
   let cursor = centralOffset;
   let totalSize = 0;

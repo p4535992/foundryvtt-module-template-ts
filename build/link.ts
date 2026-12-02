@@ -9,7 +9,7 @@ import {
   readFoundryConfig,
   readManifest,
   reportError,
-} from "./config.js";
+} from "./config.ts";
 
 export async function linkModule({
   projectRoot = PROJECT_ROOT,
