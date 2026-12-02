@@ -8,7 +8,6 @@ const ALLOWED_FILES = new Set([
   ".github/workflows/release.yml",
   "LICENSE",
   "README.md",
-  "THIRD_PARTY_NOTICES.md",
   "build/build.ts",
   "build/check-dist.ts",
   "build/check-source.ts",
@@ -48,6 +47,7 @@ const ALLOWED_FILES = new Set([
   "tsconfig.build.json",
   "tsconfig.json",
   "vite.config.ts",
+  "wiki/api.md",
   "wiki/development.md",
   "wiki/socketlib-migration.md",
 ]);
