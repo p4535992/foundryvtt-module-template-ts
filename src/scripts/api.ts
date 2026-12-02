@@ -1,0 +1,115 @@
+import type { ModuleSettingsApplication } from "./applications/module-settings.ts";
+import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.ts";
+import { moduleSocket } from "./socket.ts";
+
+/** The public interface registered at game.modules.get(MODULE_ID).api. */
+export class ModuleApi {
+  #status: "initializing" | "ready" | "failed" = "initializing";
+  #error: Error | null = null;
+  #whenReady: Promise<this>;
+  #resolveReady!: (api: this) => void;
+  #rejectReady!: (error: Error) => void;
+  #opening: Promise<ModuleSettingsApplication> | null = null;
+  #openApplication;
+  #socket;
+
+  constructor({ openApplication = openModuleSettings, socket = moduleSocket } = {}) {
+    this.#openApplication = openApplication;
+    this.#socket = socket;
+    this.#whenReady = new Promise<this>((resolve, reject) => {
+      this.#resolveReady = resolve;
+      this.#rejectReady = reject;
+    });
+    // Startup reports failures even when no external consumer is waiting yet.
+    void this.#whenReady.catch(() => {});
+  }
+
+  get id() {
+    return MODULE_ID;
+  }
+
+  get title() {
+    return MODULE_TITLE;
+  }
+
+  get version() {
+    return getModuleVersion();
+  }
+
+  get ready() {
+    return this.#status === "ready";
+  }
+
+  get status() {
+    return this.#status;
+  }
+
+  get error() {
+    return this.#error;
+  }
+
+  get whenReady() {
+    return this.#whenReady;
+  }
+
+  get socket() {
+    return this.#socket;
+  }
+
+  getStatus() {
+    return {
+      id: this.id,
+      title: this.title,
+      version: this.version,
+      ready: this.ready,
+      status: this.status,
+      socketActive: this.#socket?.active ?? false,
+      socketProvider: this.#socket?.active ? this.#socket.provider : null,
+    };
+  }
+
+  async open() {
+    await this.#whenReady;
+    this.#opening ??= Promise.resolve().then(this.#openApplication);
+    const operation = this.#opening;
+    try {
+      return await operation;
+    } finally {
+      if (this.#opening === operation) this.#opening = null;
+    }
+  }
+
+  openSettings() {
+    return this.open();
+  }
+
+  /** @internal Called by the module lifecycle after all services are ready. */
+  _markReady() {
+    if (this.#status !== "initializing") return;
+    this.#status = "ready";
+    this.#resolveReady(this);
+  }
+
+  /** @internal Preserve the original startup failure for API consumers. */
+  _failInitialization(error: unknown) {
+    if (this.#status !== "initializing") return;
+    this.#error = error instanceof Error ? error : new Error(String(error));
+    this.#status = "failed";
+    this.#rejectReady(this.#error);
+  }
+}
+
+let settingsApplication: ModuleSettingsApplication | undefined;
+
+async function openModuleSettings() {
+  if (!settingsApplication) {
+    const { ModuleSettingsApplication } = await import("./applications/module-settings.ts");
+    settingsApplication = new ModuleSettingsApplication();
+  }
+  await settingsApplication.render({ force: true });
+  return settingsApplication;
+}
+
+export const moduleApi = new ModuleApi();
+export const markModuleReady = () => moduleApi._markReady();
+export const failModuleInitialization = (error: unknown) => moduleApi._failInitialization(error);

@@ -1,0 +1,18 @@
+# Changelog
+
+Notable changes to this template are recorded here. Entries are curated by maintainers, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Linked JavaScript and TypeScript templates with matching layouts.
+- Verified drafts for version tags and optional stable release publication to Discord and the Foundry package directory.
+
+## [14.1.0] - 2026-12-02
+
+### Added
+
+- TypeScript counterpart to the JavaScript 14.1.0 template, with the same source layout, lifecycle API, settings application, and native socket service.
+- Strict TypeScript checks against Foundry v14 declarations, typed service APIs, and runtime tests executed by Node 24.
+- The Vite development, watch, hot reload, module rename, packaging, and release tools from the JavaScript template.

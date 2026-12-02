@@ -1,0 +1,58 @@
+{
+  "name": "foundryvtt-module-template-ts",
+  "version": "14.1.0",
+  "description": "A reusable TypeScript and Vite module template for Foundry Virtual Tabletop.",
+  "private": true,
+  "type": "module",
+  "main": "module.js",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "p4535992",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/p4535992/foundryvtt-module-template-ts.git"
+  },
+  "homepage": "https://github.com/p4535992/foundryvtt-module-template-ts#readme",
+  "bugs": {
+    "url": "https://github.com/p4535992/foundryvtt-module-template-ts/issues"
+  },
+  "engines": {
+    "node": ">=24.14.1 <25"
+  },
+  "packageManager": "npm@11.9.0",
+  "scripts": {
+    "dev": "node build/build.js --mode development",
+    "watch": "node build/build.js --mode development --watch",
+    "hot": "vite --host 127.0.0.1",
+    "build": "node build/build.js --mode production",
+    "stage": "node build/build.js --mode stage",
+    "clean": "node utils/clean.js",
+    "lint": "eslint . && npm run lint:json",
+    "lint:json": "node utils/check-source.js",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build && npm run verify:package",
+    "verify:package": "node build/verify-package.js",
+    "release:prepare": "node build/release.js",
+    "link": "node utils/link.js",
+    "foundry": "node utils/foundry.js",
+    "pack": "node utils/packs.js pack",
+    "unpack": "node utils/packs.js unpack",
+    "rename-module": "node utils/rename.js",
+    "upstream:check": "node utils/upstream.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@dfreds/foundry-types": "14.370.0",
+    "@eslint/js": "10.0.1",
+    "@foundryvtt/foundryvtt-cli": "3.0.5",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "prettier": "3.8.3",
+    "sass": "1.99.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.66.0",
+    "vite": "8.0.10"
+  }
+}
