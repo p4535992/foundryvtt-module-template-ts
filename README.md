@@ -93,12 +93,13 @@ src/
     constants.ts              Literal identity constants and derived paths
     api.ts                    ModuleApi class and readiness contract
     module-registry.ts        API attachment and guarded runtime socket alias
-    socket.ts                 ModuleSocket over native Foundry queries
-    socket-handlers.ts        Named operations and authorization policies
-    socketlib-proxy.ts        Optional instance-method compatibility adapter
     settings.ts               Client debug setting registration and access
     logger.ts                 Module-scoped diagnostics
     wrappers.ts               Optional libWrapper integration
+    socket/
+      module-socket.ts        ModuleSocket over native Foundry queries
+      handlers.ts             Named operations and authorization policies
+      socketlib-proxy.ts      Optional instance-method compatibility adapter
     hooks/                    init, setup, and ready registration
     applications/
       module-settings.ts      ModuleSettingsApplication
@@ -154,7 +155,7 @@ Foundry also uses `module.socket` as a manifest boolean. The runtime alias is in
 
 `ModuleSocket` uses [Foundry's registered queries](https://foundryvtt.com/api/v14/variables/CONFIG.queries.html), [User.query and User.queryMany](https://foundryvtt.com/api/v14/classes/foundry.documents.User.html#query), and the [active GM selection](https://foundryvtt.com/api/v14/classes/foundry.documents.collections.Users.html#activeGM). It implements no additional RPC transport and needs no socketlib dependency or fallback.
 
-Register operations in `socket-handlers.ts` using `register(action, handler, { authorize })`. Authorization defaults to GM callers. The included `getStatus` operation explicitly permits active users because it returns a read-only status snapshot. Handlers receive the canonical caller through core's query context; payload fields cannot replace that identity. The caller must also have Foundry's `QUERY_USER` permission.
+Register operations in `src/scripts/socket/handlers.ts` using `register(action, handler, { authorize })`. Authorization defaults to GM callers. The included `getStatus` operation explicitly permits active users because it returns a read-only status snapshot. Handlers receive the canonical caller through core's query context; payload fields cannot replace that identity. The caller must also have Foundry's `QUERY_USER` permission.
 
 The service provides `executeAsUser`, `executeAsGM`, `executeForUsers`, `executeForEveryone`, and `executeForOthers`. Multi-user calls preserve core's `Map<User, PromiseSettledResult>`, including individual failures. Timeouts bound waiting; do not treat a timeout as cancellation or automatically retry a mutating action.
 

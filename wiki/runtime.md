@@ -12,9 +12,9 @@ The runtime is authored in TypeScript as ES modules targeting Foundry VTT 14. Fo
 | `src/scripts/hooks/`                          | Foundry `init`, `setup`, and `ready` handlers                                                 |
 | `src/scripts/api.ts`                          | `ModuleApi`, readiness, status, and settings-window access                                    |
 | `src/scripts/module-registry.ts`              | API attachment and guarded runtime socket alias                                               |
-| `src/scripts/socket.ts`                       | `ModuleSocket`, backed by native Foundry queries                                              |
-| `src/scripts/socket-handlers.ts`              | Named remote actions and their authorization policies                                         |
-| `src/scripts/socketlib-proxy.ts`              | Opt-in socketlib-style instance methods over the native service                               |
+| `src/scripts/socket/module-socket.ts`         | `ModuleSocket`, backed by native Foundry queries                                              |
+| `src/scripts/socket/handlers.ts`              | Named remote actions and their authorization policies                                         |
+| `src/scripts/socket/socketlib-proxy.ts`       | Opt-in socketlib-style instance methods over the native service                               |
 | `src/scripts/settings.ts`                     | Registration and access for the real client debug setting                                     |
 | `src/scripts/logger.ts`                       | Module diagnostics and user-facing error reporting                                            |
 | `src/scripts/applications/module-settings.ts` | `ModuleSettingsApplication`                                                                   |

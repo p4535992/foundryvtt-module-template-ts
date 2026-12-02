@@ -1,5 +1,5 @@
 import type { ModuleApi } from "./api.ts";
-import type { ModuleSocket } from "./socket.ts";
+import type { ModuleSocket } from "./socket/module-socket.ts";
 import { MODULE_ID } from "./constants.ts";
 
 function getModule() {

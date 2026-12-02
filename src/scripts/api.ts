@@ -1,6 +1,6 @@
 import type { ModuleSettingsApplication } from "./applications/module-settings.ts";
 import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.ts";
-import { moduleSocket } from "./socket.ts";
+import { moduleSocket } from "./socket/module-socket.ts";
 
 /** The public interface registered at game.modules.get(MODULE_ID).api. */
 export class ModuleApi {

@@ -1,6 +1,6 @@
 import type Config from "@client/config.mjs";
 import type { ModuleApi } from "./scripts/api.ts";
-import type { ModuleSocket, QueryReceiver } from "./scripts/socket.ts";
+import type { ModuleSocket, QueryReceiver } from "./scripts/socket/module-socket.ts";
 import type { WrapperImplementation } from "./scripts/lib/libwrapper-shim.ts";
 import type { MODULE_ID } from "./scripts/constants.ts";
 

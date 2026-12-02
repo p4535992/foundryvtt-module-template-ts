@@ -1,5 +1,5 @@
-import { moduleApi } from "./api.ts";
-import { moduleSocket } from "./socket.ts";
+import { moduleApi } from "../api.ts";
+import { moduleSocket } from "./module-socket.ts";
 
 function getStatus() {
   return moduleApi.getStatus();

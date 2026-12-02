@@ -1,5 +1,5 @@
-import type { JsonValue, ModuleSocket, QueryResults, SocketGame, SocketHandler } from "./socket.ts";
-import { logger } from "./logger.ts";
+import type { JsonValue, ModuleSocket, QueryResults, SocketGame, SocketHandler } from "./module-socket.ts";
+import { logger } from "../logger.ts";
 
 export type ProxyHandler = (
   this: { readonly socketdata: { readonly userId: string } },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ModuleSocket, moduleSocket } from "../src/scripts/socket.ts";
+import { ModuleSocket, moduleSocket } from "../src/scripts/socket/module-socket.ts";
 
 function fixture({ timeout = 10_000 } = {}) {
   const queries = {};

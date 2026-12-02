@@ -1,4 +1,4 @@
-import { MODULE_ID } from "./constants.ts";
+import { MODULE_ID } from "../constants.ts";
 import { SocketlibProxy } from "./socketlib-proxy.ts";
 
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };

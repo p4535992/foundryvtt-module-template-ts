@@ -18,7 +18,7 @@
     },
     {
       "path": "README.md",
-      "gitBlobSha": "40691231f25491d27d5203c6d6c847df86245862"
+      "gitBlobSha": "bd156bc85034c395302028fbdd613724cfd571f5"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -58,7 +58,7 @@
     },
     {
       "path": "src/foundry.d.ts",
-      "gitBlobSha": "697cf07a42165873336fc828d4be8f6d01b4656c"
+      "gitBlobSha": "8c80928c6df70963f87467339ed1fdf3acfd3ebd"
     },
     {
       "path": "src/module.json",
@@ -70,7 +70,7 @@
     },
     {
       "path": "src/scripts/api.ts",
-      "gitBlobSha": "f89dc84f88e03a0c043a7debd992b9c1ab105ea3"
+      "gitBlobSha": "c2d182e6703eb1a157ce524b2da6f3228f3c9817"
     },
     {
       "path": "src/scripts/applications/module-settings.ts",
@@ -86,7 +86,7 @@
     },
     {
       "path": "src/scripts/hooks/init.ts",
-      "gitBlobSha": "82c1520cc9525ef012de1e0bdec37f592c3804b5"
+      "gitBlobSha": "397623c5223f7fe34f23fa55ecc8335adef9a60b"
     },
     {
       "path": "src/scripts/hooks/setup.ts",
@@ -102,23 +102,23 @@
     },
     {
       "path": "src/scripts/module-registry.ts",
-      "gitBlobSha": "3c01d2d0fcb1466a9e5e2bd4be12e59ddfadf7aa"
+      "gitBlobSha": "5bc2f6fcca5b9ff3e23f1f4c1d1f935ca7c1200e"
     },
     {
       "path": "src/scripts/settings.ts",
       "gitBlobSha": "2ab20b8c690dd2d04225edef0d0c07037587b6ee"
     },
     {
-      "path": "src/scripts/socket-handlers.ts",
-      "gitBlobSha": "e8ce849ca145b72c3051c86f9a1c2c0ebfe48df2"
+      "path": "src/scripts/socket/handlers.ts",
+      "gitBlobSha": "c6f29d03062065c91edf644c45fa4f3ab22bc319"
     },
     {
-      "path": "src/scripts/socket.ts",
-      "gitBlobSha": "9706997cb282fad5d5ea6d42d70a60debf6ebf1b"
+      "path": "src/scripts/socket/module-socket.ts",
+      "gitBlobSha": "4062ca07f7b2dca4184eba40321010dff6062c3f"
     },
     {
-      "path": "src/scripts/socketlib-proxy.ts",
-      "gitBlobSha": "4ba492bab00aca2b8f95d618af7cff862bcc66eb"
+      "path": "src/scripts/socket/socketlib-proxy.ts",
+      "gitBlobSha": "fee3cfc7e664c912f544afd5e55319186754dfc9"
     },
     {
       "path": "src/scripts/wrappers.ts",
@@ -166,7 +166,7 @@
     },
     {
       "path": "wiki/socketlib-migration.md",
-      "gitBlobSha": "e24bdce971f3c96ace0bf722bddb9e7739ead550"
+      "gitBlobSha": "3bbed49915c43df02da25db2e2b39c71b36f40df"
     }
   ],
   "actionPins": [
@@ -212,7 +212,7 @@
       "decision": "Original ModuleApi readiness and status contract, reusable client-debug settings application, and guarded runtime socket alias preserving serialized manifest data."
     },
     {
-      "localPaths": ["src/scripts/socket.ts", "src/scripts/socket-handlers.ts"],
+      "localPaths": ["src/scripts/socket/module-socket.ts", "src/scripts/socket/handlers.ts"],
       "decision": "Original native Foundry 14 query adapter with namespaced registration, canonical caller context, explicit authorization, QUERY_USER checks, and unchanged multi-user settled results. No socketlib implementation is copied or required.",
       "references": [
         "https://foundryvtt.com/api/v14/variables/CONFIG.queries.html",
@@ -227,7 +227,7 @@
       "decision": "Original validation of the three authored identity files, structural language-root transformation, and targeted renaming with generated lockfile metadata."
     },
     {
-      "localPaths": ["src/scripts/socketlib-proxy.ts", "wiki/socketlib-migration.md"],
+      "localPaths": ["src/scripts/socket/socketlib-proxy.ts", "wiki/socketlib-migration.md"],
       "decision": "Original opt-in adapter for documented socketlib instance methods over ModuleSocket: variadic arguments, local handler-reference lookup, awaited single-user results including undefined, non-blocking broadcasts with error reporting, explicit caller authorization, and ownership-guarded cleanup. API contracts were reviewed without copying socketlib implementation code or emulating its globals, factories, events, protocol, or error classes.",
       "references": [
         "https://github.com/farling42/foundryvtt-socketlib/blob/develop/README.md",
