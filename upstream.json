@@ -14,7 +14,7 @@
     },
     {
       "path": "README.md",
-      "gitBlobSha": "6b33ac037132e23b5b4e64ce96f3955a25415cf1"
+      "gitBlobSha": "2a6c323ecfc8f989d80c90b3472b691db7cdbfab"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -70,7 +70,7 @@
     },
     {
       "path": "build/rename.ts",
-      "gitBlobSha": "fd0680e7363a29d240d61cb4b54be5f02a03c5dc"
+      "gitBlobSha": "be7117670fb2fb9b02d2538f834ff84447fd0f79"
     },
     {
       "path": "build/verify-package.ts",

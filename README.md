@@ -119,7 +119,7 @@ tsconfig.json                 Strict runtime checks with the Foundry v14 declara
 vite.config.ts                JavaScript Vite configuration
 ```
 
-`src/` contains the authored runtime and resources. The [build tools](build/README.md) run in Node.js and are excluded from the installed module. The package declares `main: "module.js"`; Foundry loads the generated entry listed in `src/module.json.esmodules`.
+`src/` contains the authored runtime and resources. The [development guide](wiki/development.md) lists the build commands and explains how to use them. The package declares `main: "module.js"`; Foundry loads the generated entry listed in `src/module.json.esmodules`.
 
 ### Where new functionality belongs
 

@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { parseArgs } from "node:util";
+import { format, resolveConfig } from "prettier";
 import { PROJECT_ROOT, isMain, reportError } from "./config.ts";
 import { parseReleaseTag, releaseUrls } from "./verify-package.ts";
 
@@ -51,25 +52,33 @@ async function readIdentityFile(projectRoot: string, relative: string, { optiona
   return { file, relative, before: await fs.readFile(file, "utf8") };
 }
 
-function updateLiteralConstants(source: string, values: Record<string, string>) {
+async function updateLiteralConstants(file: IdentityFile, values: Record<string, string>) {
+  // A semicolon or the next export ends the declaration. Reject computed expressions.
   const pattern =
-    /^export[ \t]+const[ \t]+(MODULE_ID|MODULE_TITLE|MODULE_VERSION)\s*=\s*("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')\s*;/gmu;
+    /^export[ \t]+const[ \t]+(MODULE_ID|MODULE_TITLE|MODULE_VERSION)\s*=\s*("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')(?:\s*;|(?=\s*(?:export\b|(?![\s\S]))))/gmu;
   const counts = new Map(Object.keys(values).map((name) => [name, 0]));
-  for (const match of source.matchAll(pattern)) counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
+  for (const match of file.before.matchAll(pattern)) counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
+  const options = { ...(await resolveConfig(file.file, { editorconfig: true })), filepath: file.file };
+  const declarations = new Map<string, string>();
   for (const [name, count] of counts) {
     if (count !== 1) throw new Error(`constants.ts must declare ${name} once as an exported string literal.`);
+    const declaration = `export const ${name} = ${JSON.stringify(values[name])};`;
+    declarations.set(name, (await format(declaration, options)).trimEnd());
   }
-  return source.replace(pattern, (_declaration, name) => `export const ${name} = ${JSON.stringify(values[name])};`);
+  return file.before.replace(pattern, (_declaration, name) => declarations.get(name)!);
 }
 
-function updateJsonFile(file: IdentityFile, data: unknown) {
-  return {
-    ...file,
-    after:
-      JSON.stringify(JSON.parse(file.before)) === JSON.stringify(data)
-        ? file.before
-        : `${JSON.stringify(data, null, 2)}\n`,
-  };
+async function updateJsonFile(file: IdentityFile, data: unknown) {
+  if (JSON.stringify(JSON.parse(file.before)) === JSON.stringify(data)) return { ...file, after: file.before };
+  const json = JSON.stringify(data, null, 2) + "\n";
+  const after =
+    file.relative === "package-lock.json"
+      ? json
+      : await format(json, {
+          ...(await resolveConfig(file.file, { editorconfig: true })),
+          filepath: file.file,
+        });
+  return { ...file, after };
 }
 
 export async function planRename({
@@ -130,11 +139,11 @@ export async function planRename({
   }
 
   const changes = [
-    updateJsonFile(manifestFile, manifest),
-    updateJsonFile(packageFile, packageJson),
+    await updateJsonFile(manifestFile, manifest),
+    await updateJsonFile(packageFile, packageJson),
     {
       ...constantsFile,
-      after: updateLiteralConstants(constantsFile.before, {
+      after: await updateLiteralConstants(constantsFile, {
         MODULE_ID: newId,
         MODULE_TITLE: newTitle,
         MODULE_VERSION: newVersion,
@@ -150,7 +159,7 @@ export async function planRename({
       lock.packages[""].version = newVersion;
       if (packageJson.license !== undefined) lock.packages[""].license = packageJson.license;
     }
-    changes.push(updateJsonFile(lockFile, lock));
+    changes.push(await updateJsonFile(lockFile, lock));
   }
   return changes.filter((change) => change.after !== change.before);
 }
