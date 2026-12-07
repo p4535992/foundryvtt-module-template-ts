@@ -7,8 +7,6 @@
 [![Foundry Hub Endorsements](https://img.shields.io/endpoint?logoColor=white&url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Ffoundryvtt-module-template-ts%2Fshield%2Fendorsements&style=for-the-badge)](https://www.foundryvtt-hub.com/package/foundryvtt-module-template-ts/)
 ![GitHub all releases](https://img.shields.io/github/downloads/p4535992/foundryvtt-module-template-ts/total?style=for-the-badge)
 
-[![Translation status](https://weblate.foundryvtt-hub.com/widgets/foundryvtt-module-template-ts/-/287x66-black.png)](https://weblate.foundryvtt-hub.com/engage/foundryvtt-module-template-ts/)
-
 [![TypeScript](https://img.shields.io/badge/source-TypeScript-3178c6)](https://www.typescriptlang.org/)
 [![Foundry VTT](https://img.shields.io/badge/Foundry_VTT-v14_target-orange)](https://foundryvtt.com/api/v14/)
 [![Vite](https://img.shields.io/badge/build-Vite-646cff)](https://vite.dev/guide/)
