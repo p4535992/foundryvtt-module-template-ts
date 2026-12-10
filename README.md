@@ -197,6 +197,8 @@ If you use Token Variant Art, configure its **Portrait** and **Token** search fi
 
 With the module ID `atlas-library`, the installed token path is `modules/atlas-library/assets/images/custom/atlas-library/shared/tokens/harbor-guard_TKN.webp`.
 
+Runtime sources and Node 24 build scripts use strict TypeScript ES modules. Node loads the scripts in `build/` directly. Use type-only imports for declarations, keep parameter and return types in signatures, and document public contracts with TypeDoc-compatible comments. The initial template version was `14.1.0`.
+
 ### Where new functionality belongs
 
 Keep lifecycle handlers short. They register or start components; the actual behavior belongs in the component that owns it.
@@ -204,6 +206,8 @@ Keep lifecycle handlers short. They register or start components; the actual beh
 Small shared services can live in `src/scripts/services/`. Larger features can group their service, hooks, and application under `src/scripts/features/<feature-name>/`. Add these directories when there is real code to put in them.
 
 Keep system-specific assumptions and third-party integrations in dedicated files. Prefer public Foundry APIs and documented hooks. Pass dependencies explicitly when doing so makes the behavior easier to understand or test.
+
+Keep the versioned guides in `wiki/` and Node development, build and release scripts in `build/`. Write documentation, comments, workflow labels and source translations in English. Use `ModuleSettingsApplication` with the registered client debug setting. Register custom Handlebars helpers in the module-scoped registry during `init`.
 
 ## Lifecycle and public API
 
@@ -253,6 +257,8 @@ const status = await socket.executeAsGM("getStatus");
 The included `getStatus` action is registered on both interfaces. The proxy accepts variadic arguments and a registered handler name or function reference. Its `executeAsGM` and `executeAsUser` calls await results, including `undefined`. Its `executeFor*` broadcasts resolve after initiating queries and report later failures separately; they do not return the native service's per-user result map. The final argument is always handler data, never native timeout options.
 
 This original adapter supports the documented socketlib instance methods. It adds no socketlib dependency, global, factory, readiness hook, wire protocol, or error-class emulation. The native `ModuleSocket` payload/options API remains unchanged. See the [socketlib migration guide](wiki/socketlib-migration.md) for registration, authorization, supported methods, and broadcast error reporting.
+
+Reserve the `compat-` and `compat_` action prefixes for the adapter. A registered authorization policy must return `true` explicitly. Handlers receive a frozen sender context, and cleanup removes only registrations the instance owns. Use `onError` to handle recipient failures reported after a broadcast has started.
 
 ### Optional libWrapper integration
 
@@ -394,6 +400,8 @@ See [releasing](wiki/releasing.md) for the workflows, immutable source selection
 
 In a module created from this template, run `npm run upstream:check` to see which files have changed on [the TypeScript template’s main branch](https://github.com/p4535992/foundryvtt-module-template-ts). The command compares template files with the hashes in `upstream.json`. Review the changes you want to bring into your module. See the [maintenance guide](wiki/upstream.md).
 
+Keep the lockfile and workflow action pins aligned with reviewed revisions. When importing upstream changes, preserve local architectural decisions and update the reviewed file hashes in `upstream.json`. Run the declaration consumer and TypeDoc checks before publishing. Changes to build or release logic also need behavioral tests and package validation in a clean staging directory, separate from live development compendiums.
+
 ## Verification
 
 Run `npm run check` before a release. The behavioral tests cover initialization, optional wrapping, safe local tooling, release manifests, archive layout, and packaging failures.
@@ -406,6 +414,8 @@ Build-time checks do not replace a Foundry runtime check. Test the module in a c
 - **Bundled libWrapper shim** — MIT License. Copyright © 2021 fvtt-lib-wrapper Rui Pinheiro. The template adapts the compatibility shim in `src/scripts/lib/libwrapper-shim.ts`. See the [upstream shim license](https://github.com/ruipin/fvtt-lib-wrapper/blob/master/shim/LICENSE).
 - **Optional libWrapper module** — the separately installed library uses the GNU Lesser General Public License, version 3. See the [libWrapper project](https://github.com/ruipin/fvtt-lib-wrapper) and its [license](https://github.com/ruipin/fvtt-lib-wrapper/blob/master/LICENSE).
 - **Foundry Virtual Tabletop** — the platform has its own [End User License Agreement](https://foundryvtt.com/article/license/), including the Limited License for Package Development.
+
+Keep upstream licenses and attribution notices in the repository and the distribution. Package metadata declares `main: "module.js"` and `license: "SEE LICENSE IN LICENSE"`. The license files contain the applicable terms.
 
 ### MIT terms for the template and bundled shim
 
