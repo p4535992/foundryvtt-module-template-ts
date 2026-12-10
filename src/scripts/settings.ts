@@ -1,4 +1,5 @@
 import { MODULE_ID, translationKey } from "./constants.ts";
+import { registerResetMenu } from "./settings-reset.ts";
 import { configureLogging } from "./logger.ts";
 
 export const SETTING_KEYS = Object.freeze({
@@ -44,6 +45,7 @@ export function registerSettings() {
     default: false,
     onChange: (debug) => configureLogging({ debug: Boolean(debug) }),
   });
+  registerResetMenu();
   Hooks.on("renderSettingsConfig", addIssueTrackerLink);
 }
 
