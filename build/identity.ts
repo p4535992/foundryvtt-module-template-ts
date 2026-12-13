@@ -11,6 +11,12 @@ function requireIdentity(condition: unknown, message: string): asserts condition
   if (!condition) throw new Error(message);
 }
 
+/**
+ * Verify that the source manifest, npm package, and runtime constants describe the same module.
+ *
+ * @param options - Root of the module project.
+ * @returns The validated manifest, package metadata, and constants.
+ */
 export async function validateProjectIdentity({ projectRoot = PROJECT_ROOT } = {}) {
   const manifest = readManifest(projectRoot);
   const packageJson = JSON.parse(await fs.readFile(path.join(projectRoot, "package.json"), "utf8"));
@@ -52,6 +58,13 @@ export async function validateProjectIdentity({ projectRoot = PROJECT_ROOT } = {
   return { manifest, packageJson, constants };
 }
 
+/**
+ * Render a translation source with the installed module ID as its namespace.
+ *
+ * @param bytes - Contents of a source language JSON file.
+ * @param options - Module ID for the output and an optional filename for diagnostics.
+ * @returns The serialized translation file.
+ */
 export function renderLanguageSource(
   bytes: Buffer,
   { moduleId, filename = "Language source" }: { moduleId?: string; filename?: string },

@@ -6,7 +6,8 @@ import { format, resolveConfig } from "prettier";
 import { PROJECT_ROOT, isMain, reportError } from "./config.ts";
 import { parseReleaseTag, releaseUrls } from "./verify-package.ts";
 
-interface RenameOptions {
+/** New module identity values, the project root, and the flag for previewing a rename. */
+export interface RenameOptions {
   projectRoot?: string;
   id?: string;
   title?: string;
@@ -81,6 +82,12 @@ async function updateJsonFile(file: IdentityFile, data: unknown) {
   return { ...file, after };
 }
 
+/**
+ * Calculate which project files need to change for a module rename.
+ *
+ * @param options - Project root and requested identity values.
+ * @returns The affected paths with their original and proposed contents.
+ */
 export async function planRename({
   projectRoot = PROJECT_ROOT,
   id,
@@ -172,6 +179,12 @@ export async function planRename({
   return changes.filter((change) => change.after !== change.before);
 }
 
+/**
+ * Apply a module rename or preview the affected files in dry-run mode.
+ *
+ * @param options - Requested module identity and whether to preview the changes.
+ * @returns The relative paths affected by the rename.
+ */
 export async function renameModule(options: RenameOptions = {}) {
   const changes = await planRename(options);
   if (options.dryRun) return changes.map((change) => change.relative);

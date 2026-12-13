@@ -43,6 +43,12 @@ function validateTranslations(value: unknown, file: string, prefix = "") {
   }
 }
 
+/**
+ * Check module identity, JSON syntax, manifest resources, and the translation structure.
+ *
+ * @param options - Root of the module project to inspect.
+ * @returns The module ID and number of JSON files checked.
+ */
 export async function checkSource({ projectRoot = PROJECT_ROOT } = {}) {
   const { manifest } = await validateProjectIdentity({ projectRoot });
   const sourceRoot = path.join(projectRoot, "src");
