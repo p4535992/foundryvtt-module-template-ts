@@ -6,7 +6,7 @@
   "files": [
     {
       "path": ".github/workflows/release.yml",
-      "gitBlobSha": "a586ad16c4437f8763e4bd1151fd5114f17b6164"
+      "gitBlobSha": "2a9c1914cb90a3bc93405ff1608cea77ab963534"
     },
     {
       "path": "LICENSE",
@@ -78,7 +78,7 @@
     },
     {
       "path": "package.json",
-      "gitBlobSha": "2322539f3661acf51b5ae13874c5248cde0818cf"
+      "gitBlobSha": "08e3ed136a6bbb0364df42ef532e6f91e1813e95"
     },
     {
       "path": "src/foundry.d.ts",
@@ -194,7 +194,7 @@
     },
     {
       "path": "wiki/development.md",
-      "gitBlobSha": "9394f8125e51d64ef533d48fc49f5190d4cb3950"
+      "gitBlobSha": "597d7a2c94c7e9faedfd23fa5f8a0b5cfdd17813"
     },
     {
       "path": "wiki/socketlib-migration.md",
