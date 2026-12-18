@@ -74,11 +74,11 @@
     },
     {
       "path": "package-lock.json",
-      "gitBlobSha": "2354733e76073fdc946dc81c9d8b7ea2f5e01940"
+      "gitBlobSha": "7c9444208b3db090ecc2ef39869a6c7bd8d1b65f"
     },
     {
       "path": "package.json",
-      "gitBlobSha": "08e3ed136a6bbb0364df42ef532e6f91e1813e95"
+      "gitBlobSha": "3a7d6dcfd6e3c41d8fbf62e2d07b0e430a29eef3"
     },
     {
       "path": "src/foundry.d.ts",
@@ -90,7 +90,7 @@
     },
     {
       "path": "src/module.json",
-      "gitBlobSha": "d52db5735393cdc68d0cf3b3763b2324ee8529b7"
+      "gitBlobSha": "268a6669804b89d43a799dd2121254ce44f62b9d"
     },
     {
       "path": "src/module.ts",
@@ -106,7 +106,7 @@
     },
     {
       "path": "src/scripts/constants.ts",
-      "gitBlobSha": "93957a83c61db904c8ac604aa28683f81400de2d"
+      "gitBlobSha": "d594108375414c2d45fdd24328848d265fde8124"
     },
     {
       "path": "src/scripts/handlebars-helpers.ts",
