@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "p4535992/foundryvtt-module-template-ts",
   "ref": "main",
-  "reviewedOn": "2026-12-02",
+  "reviewedOn": "2026-12-18",
   "files": [
     {
       "path": ".github/workflows/release.yml",
@@ -18,7 +18,7 @@
     },
     {
       "path": "build/build.ts",
-      "gitBlobSha": "f59d9536da358f817379e7891ed8023cccb3a507"
+      "gitBlobSha": "0448bea6b651d2bd40d751665d7656a86750ec30"
     },
     {
       "path": "build/check-dist.ts",
@@ -26,7 +26,7 @@
     },
     {
       "path": "build/check-source.ts",
-      "gitBlobSha": "179222a1bf4ce72f63fc5e1326994e76b42f252e"
+      "gitBlobSha": "1e0f449ce0dc6bf74923a177a1dd783371275303"
     },
     {
       "path": "build/clean.ts",
@@ -46,7 +46,7 @@
     },
     {
       "path": "build/identity.ts",
-      "gitBlobSha": "8e31d6ea227f881788b04459f87098c0189b05d6"
+      "gitBlobSha": "32d95c989f7d2a6a01cab794d8c12b0be372d59c"
     },
     {
       "path": "build/link.ts",
@@ -65,12 +65,8 @@
       "gitBlobSha": "0e13d6f54b0dd5d14f5dd4a4c61a7724de53c1b3"
     },
     {
-      "path": "build/rename.ts",
-      "gitBlobSha": "9736d1fe6ca32e16e3544fea1a13669c3b172a1a"
-    },
-    {
       "path": "build/verify-package.ts",
-      "gitBlobSha": "eccbeabf877edbac2d7ad5e995d66bcfa7350c31"
+      "gitBlobSha": "b9ecb0676bdec4d1a3e1951bfd10e1ef821cec93"
     },
     {
       "path": "foundryconfig.example.json",
@@ -82,11 +78,15 @@
     },
     {
       "path": "package.json",
-      "gitBlobSha": "c582bfe5767cac2a14217839effc098e269b1019"
+      "gitBlobSha": "2322539f3661acf51b5ae13874c5248cde0818cf"
     },
     {
       "path": "src/foundry.d.ts",
       "gitBlobSha": "e0f45fb42cf1247d535326a3845397c69c10711b"
+    },
+    {
+      "path": "src/lang/en.json",
+      "gitBlobSha": "3a040a3da4ddef60b43ffcfe90cfc38f752676c2"
     },
     {
       "path": "src/module.json",
@@ -194,7 +194,7 @@
     },
     {
       "path": "wiki/development.md",
-      "gitBlobSha": "995cd647f2ea98d69935e8a392219e138d9c38d3"
+      "gitBlobSha": "9394f8125e51d64ef533d48fc49f5190d4cb3950"
     },
     {
       "path": "wiki/socketlib-migration.md",
@@ -249,8 +249,8 @@
       ]
     },
     {
-      "localPaths": ["build/identity.ts", "build/rename.ts"],
-      "decision": "Original validation of the three authored identity files, structural language-root transformation, and targeted renaming with generated lockfile metadata."
+      "localPaths": ["build/identity.ts", "build/verify-package.ts", "src/lang/en.json"],
+      "decision": "Check manifest, package and constants together. Require each translation file to use the manifest ID as its sole root key and copy it without substitutions."
     },
     {
       "localPaths": ["src/scripts/socket/socketlib-proxy.ts", "wiki/socketlib-migration.md"],
