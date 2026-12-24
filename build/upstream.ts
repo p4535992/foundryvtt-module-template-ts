@@ -5,6 +5,7 @@ import { PROJECT_ROOT, isMain } from "./config.ts";
 
 const UPSTREAM_REPOSITORY = "p4535992/foundryvtt-module-template-ts";
 const ALLOWED_FILES = new Set([
+  ".github/workflows/check.yml",
   ".github/workflows/release.yml",
   "LICENSE",
   "README.md",
@@ -45,6 +46,7 @@ const ALLOWED_FILES = new Set([
   "src/scripts/wrappers.ts",
   "src/templates/module-settings.hbs",
   "tests/types/consumer.ts",
+  "tests/workflows.test.js",
   "tsconfig.build.json",
   "tsconfig.declarations.json",
   "tsconfig.json",
